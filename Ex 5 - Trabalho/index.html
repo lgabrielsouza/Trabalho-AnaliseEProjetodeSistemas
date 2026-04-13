@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanPro | Gestão Financeira Premium</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-dark: #4f46e5;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #0f172a;
+            --card-bg: #1e293b;
+            --border: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* RNF001 - Camada de Segurança  */
+        #auth-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: var(--bg);
+            z-index: 1000;
+            display: flex; justify-content: center; align-items: center;
+        }
+
+        .auth-card {
+            background: var(--card-bg);
+            padding: 2.5rem;
+            border-radius: 1rem;
+            width: 100%; max-width: 400px;
+            border: 1px solid var(--border);
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+
+        /* Layout Principal */
+        #app-container { display: none; width: 100%; max-width: 1100px; padding: 2rem; }
+
+        .dashboard { display: grid; grid-template-columns: 350px 1fr; gap: 2rem; }
+
+        @media (max-width: 900px) { .dashboard { grid-template-columns: 1fr; } }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 1.5rem;
+            border-radius: 1rem;
+            height: fit-content;
+        }
+
+        h2 { font-size: 1.25rem; margin-bottom: 1.5rem; color: var(--primary); font-weight: 700; }
+
+        /* Formulário e Inputs [cite: 1, 2] */
+        .form-group { margin-bottom: 1.2rem; }
+        label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 0.5rem; }
+        input, select {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid var(--border);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            color: white;
+            font-size: 0.95rem;
+            transition: all 0.2s;
+        }
+        input:focus { border-color: var(--primary); outline: none; }
+
+        button {
+            width: 100%;
+            padding: 0.8rem;
+            border-radius: 0.5rem;
+            border: none;
+            background: var(--primary);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        button:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+        /* Tabelas e Agrupamentos  */
+        .table-container { overflow-x: auto; margin-top: 1rem; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+        th { text-align: left; padding: 1rem; color: var(--text-muted); border-bottom: 1px solid var(--border); }
+        td { padding: 1rem; border-bottom: 1px solid var(--border); }
+
+        .group-tag {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            background: #334155;
+            border-radius: 2rem;
+            font-size: 0.75rem;
+            margin-right: 0.5rem;
+        }
+
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: var(--card-bg); border: 1px solid var(--border); padding: 1rem; border-radius: 0.75rem; }
+        .stat-val { font-size: 1.5rem; font-weight: 700; color: var(--success); }
+    </style>
+</head>
+<body>
+
+    <div id="auth-overlay">
+        <div class="auth-card">
+            <h1 style="margin-bottom: 1rem;">FinanPro</h1>
+            <p style="color: var(--text-muted); margin-bottom: 2rem;">Desbloqueie o gerenciamento mensal</p>
+            <div class="form-group" style="text-align: left;">
+                <label>Usuário</label>
+                <input type="text" id="login-user" value="admin">
+            </div>
+            <div class="form-group" style="text-align: left;">
+                <label>Senha</label>
+                <input type="password" id="login-pass" value="1234">
+            </div>
+            <button onclick="auth.validate()">Acessar Sistema</button>
+        </div>
+    </div>
+
+    <div id="app-container">
+        <div class="summary-grid">
+            <div class="stat-card">
+                <label>Total Mensal </label>
+                <div class="stat-val" id="total-mensal">R$ 0,00</div>
+            </div>
+            <div class="stat-card">
+                <label>Referência</label>
+                <div id="referencia-txt" style="font-weight: 600;">--/----</div>
+            </div>
+        </div>
+
+        <div class="dashboard">
+            <div class="card">
+                <h2>Novo Gasto</h2>
+                <div class="form-group">
+                    <label>Tipo (RF001)</label>
+                    <input type="text" id="tipo" placeholder="Ex: Alimentação">
+                </div>
+                <div class="form-group">
+                    <label>Data (RF002)</label>
+                    <input type="date" id="data">
+                </div>
+                <div class="form-group">
+                    <label>Valor R$ (RF003)</label>
+                    <input type="number" id="valor" step="0.01">
+                </div>
+                <div class="form-group">
+                    <label>Pagamento (RF004)</label>
+                    <select id="formaPagamento">
+                        <option value="Dinheiro">Dinheiro</option>
+                        <option value="Cartão de Crédito">Cartão de Crédito</option>
+                        <option value="PIX">PIX</option>
+                    </select>
+                </div>
+                <button onclick="ui.handleRegister()">Cadastrar Gasto</button>
+            </div>
+
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                    <h2 style="margin: 0;">Detalhamento (RF007)</h2>
+                    <button onclick="ui.toggleGrouping()" style="width: auto; padding: 0.5rem 1rem; font-size: 0.8rem;">Agrupar (RF006)</button>
+                </div>
+                
+                <div class="table-container" id="content-display">
+                    <table id="gastos-table">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Tipo</th>
+                                <th>Pagamento</th>
+                                <th>Valor</th>
+                            </tr>
+                        </thead>
+                        <tbody id="lista-corpo"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /** * LÓGICA DE NEGÓCIO: IMPLEMENTAÇÃO DO DIAGRAMA DE CLASSES
+         */
+
+        class Gasto {
+            constructor(tipo, data, valor, formaPagamento) {
+                this.tipo = tipo;           // String
+                this.data = data;           // date
+                this.valor = parseFloat(valor); // double
+                this.formaPagamento = formaPagamento; // String
+            }
+
+            validarGasto() {
+                return this.tipo && this.data && this.valor > 0 && this.formaPagamento;
+            }
+        }
+
+        class ControleFinanceiro {
+            constructor() {
+                this.mesReferencia = new Date().getMonth() + 1;
+                this.anoReferencia = new Date().getFullYear();
+                this.listaDeGastos = this.carregarLocalStorage();
+            }
+
+            adicionarGasto(gasto) {
+                if (gasto.validarGasto()) {
+                    this.listaDeGastos.push(gasto);
+                    this.salvarLocalStorage();
+                    return true;
+                }
+                return false;
+            }
+
+            listarTotalMensal() {
+                return this.listaDeGastos.reduce((total, g) => total + g.valor, 0);
+            }
+
+            agruparPorTipo() {
+                return this.listaDeGastos.reduce((acc, g) => {
+                    acc[g.tipo] = (acc[g.tipo] || 0) + g.valor;
+                    return acc;
+                }, {});
+            }
+
+            exibirGastosPorPagamento() {
+                return [...this.listaDeGastos].sort((a, b) => a.formaPagamento.localeCompare(b.formaPagamento));
+            }
+
+            // Persistência requerida
+            salvarLocalStorage() {
+                localStorage.setItem('finanpro_data', JSON.stringify(this.listaDeGastos));
+            }
+
+            carregarLocalStorage() {
+                const data = localStorage.getItem('finanpro_data');
+                return data ? JSON.parse(data) : [];
+            }
+        }
+
+        /**
+         * CONTROLADORES DE INTERFACE E RNFs
+         */
+
+        const auth = {
+            validate: () => {
+                const user = document.getElementById('login-user').value;
+                const pass = document.getElementById('login-pass').value;
+                
+                // Simulação simples de RNF001 
+                if (user === "admin" && pass === "1234") {
+                    document.getElementById('auth-overlay').style.display = 'none';
+                    document.getElementById('app-container').style.display = 'block';
+                    ui.render();
+                } else {
+                    alert("Acesso negado!");
+                }
+            }
+        };
+
+        const ui = {
+            sistema: new ControleFinanceiro(),
+            isGrouped: false,
+
+            handleRegister: () => {
+                const start = performance.now(); // Monitoramento RNF002 [cite: 5]
+
+                const g = new Gasto(
+                    document.getElementById('tipo').value,
+                    document.getElementById('data').value,
+                    document.getElementById('valor').value,
+                    document.getElementById('formaPagamento').value
+                );
+
+                if (ui.sistema.adicionarGasto(g)) {
+                    ui.render();
+                    ui.clearForm();
+                } else {
+                    alert("Dados inválidos!");
+                }
+
+                console.log(`Resposta: ${performance.now() - start}ms`); // RNF002 [cite: 6]
+            },
+
+            toggleGrouping: () => {
+                ui.isGrouped = !ui.isGrouped;
+                ui.render();
+            },
+
+            render: () => {
+                const corpo = document.getElementById('lista-corpo');
+                const display = document.getElementById('content-display');
+                document.getElementById('total-mensal').innerText = `R$ ${ui.sistema.listarTotalMensal().toFixed(2)}`;
+                document.getElementById('referencia-txt').innerText = `${ui.sistema.mesReferencia}/${ui.sistema.anoReferencia}`;
+
+                if (ui.isGrouped) {
+                    const grupos = ui.sistema.agruparPorTipo();
+                    display.innerHTML = '<div style="padding:1rem"></div>';
+                    for (const [tipo, total] of Object.entries(grupos)) {
+                        display.firstChild.innerHTML += `
+                            <div class="stat-card" style="margin-bottom:0.5rem; display:flex; justify-content:space-between">
+                                <span>${tipo}</span>
+                                <b>R$ ${total.toFixed(2)}</b>
+                            </div>`;
+                    }
+                } else {
+                    display.innerHTML = '<table id="gastos-table"><thead><tr><th>Data</th><th>Tipo</th><th>Pagamento</th><th>Valor</th></tr></thead><tbody id="lista-corpo"></tbody></table>';
+                    const lista = ui.sistema.exibirGastosPorPagamento();
+                    const novoCorpo = document.getElementById('lista-corpo');
+                    lista.forEach(g => {
+                        novoCorpo.innerHTML += `
+                            <tr>
+                                <td>${new Date(g.data).toLocaleDateString('pt-BR')}</td>
+                                <td><span class="group-tag">${g.tipo}</span></td>
+                                <td>${g.formaPagamento}</td>
+                                <td>R$ ${g.valor.toFixed(2)}</td>
+                            </tr>
+                        `;
+                    });
+                }
+            },
+
+            clearForm: () => {
+                ['tipo', 'data', 'valor'].forEach(id => document.getElementById(id).value = '');
+            }
+        };
+    </script>
+</body>
+</html>

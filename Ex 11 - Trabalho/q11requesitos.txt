@@ -1,0 +1,38 @@
+Questão 11
+
+Requisitos funcionais:
+
+RF001 - Cadastrar dados básicos (Nome, Nascimento, Endereço e Contato);
+
+RF002 - Calcular a idade automaticamente (método ObterIdade);
+
+RF003 - Gerenciar dados específicos de Funcionários (Salário, Cargo, Admissão);
+
+RF004 - Gerenciar dados específicos de Clientes (Código e Profissão).
+
+Requisitos Não funcionais:
+
+RNF001 [Integridade] - Atributos comuns devem ser herdados da classe Pessoa para evitar duplicidade de dados.
+RNF002 - [desempenho] - Para todas as telas do sistema, o tempo de resposta deve ser <=2seg em 90% dos casos;
+
+
+
+Engenharia de Prompt:
+
+Aja como um Desenvolvedor Full Stack Sênior. Vou te enviar os Requisitos Funcionais (RF), Não Funcionais (RNF) e a imagem de um Diagrama de Classes.
+
+Sua tarefa é criar uma aplicação web completa em um ÚNICO ARQUIVO (HTML, CSS e JavaScript) seguindo estas diretrizes:
+
+1. LÓGICA DE NEGÓCIO: 
+- Implemente o sistema utilizando JavaScript com Orientação a Objetos (Classes e Métodos) para que o código reflita exatamente o Diagrama de Classes que estou enviando.
+- Use LocalStorage para garantir que os dados não sejam perdidos ao atualizar a página.
+
+2. INTERFACE E ESTÉTICA:
+- O design deve ser moderno, responsivo e clean.
+- Utilize um TEMA acordo com o projeto, mantendo uma estética premium.
+
+3. FUNCIONALIDADES:
+- O sistema deve atender rigorosamente a todos os RFs e RNFs listados no meu documento/imagem.
+
+4. ENTREGA:
+- Forneça o código completo, bem comentado e pronto para rodar diretamente no navegador

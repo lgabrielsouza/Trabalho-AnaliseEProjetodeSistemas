@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciador de Texto de Saída</title>
+    <style>
+        :root {
+            --bg: #f0f2f5;
+            --card: #ffffff;
+            --primary: #2563eb;
+            --text-dark: #1e293b;
+            --border: #e2e8f0;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+
+        body { background-color: var(--bg); color: var(--text-dark); padding: 40px 20px; display: flex; justify-content: center; }
+
+        .app-container { width: 100%; max-width: 1000px; display: grid; grid-template-columns: 350px 1fr; gap: 20px; }
+
+        @media (max-width: 850px) { .app-container { grid-template-columns: 1fr; } }
+
+        /* Painel de Configuração */
+        .panel { background: var(--card); padding: 25px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); align-self: start; }
+        
+        h2 { margin-bottom: 20px; font-size: 1.25rem; color: var(--primary); border-bottom: 2px solid var(--bg); padding-bottom: 10px; }
+
+        .field { margin-bottom: 15px; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 5px; color: #64748b; }
+        
+        input, select, textarea { width: 100%; padding: 10px; border: 1px solid var(--border); border-radius: 6px; outline: none; transition: 0.2s; }
+        input:focus, select:focus { border-color: var(--primary); }
+
+        .btn-group { display: flex; gap: 10px; margin-top: 20px; }
+        button { flex: 1; padding: 12px; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; transition: 0.2s; }
+        
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { opacity: 0.9; }
+        .btn-outline { background: transparent; border: 1px solid var(--primary); color: var(--primary); }
+
+        /* Lista de Textos */
+        .output-area { display: flex; flex-direction: column; gap: 15px; }
+        .text-card { background: var(--card); padding: 20px; border-radius: 12px; border: 1px solid var(--border); position: relative; transition: 0.3s; }
+        .text-card:hover { transform: translateY(-2px); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+
+        .controls { margin-top: 15px; display: flex; gap: 10px; border-top: 1px solid var(--border); pt: 10px; padding-top: 10px; }
+        .btn-sm { padding: 5px 12px; font-size: 0.75rem; }
+        .btn-danger { background: #ef4444; color: white; }
+
+        /* Componentes de Texto conforme RF005 */
+        .comp-label { display: inline-block; }
+        .comp-memo { display: block; white-space: pre-wrap; width: 100%; }
+        .comp-edit { display: block; border: 1px inset #eee; padding: 5px; background: #fff; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+        <aside class="panel">
+            <h2>Configurar Saída</h2>
+            
+            <div class="field">
+                <label>Conteúdo do Texto (RF004)</label>
+                <textarea id="txtConteudo" rows="3" placeholder="Digite aqui..."></textarea>
+            </div>
+
+            <div class="field">
+                <label>Tamanho da Letra (RF001 / -Tamanho da Letra: INT)</label>
+                <input type="number" id="numTamanho" value="16">
+            </div>
+
+            <div class="field">
+                <label>Cor da Fonte (RF003 / Enum Cor)</label>
+                <select id="selCorFonte">
+                    <option value="Preto">Preto</option>
+                    <option value="Cinza">Cinza</option>
+                    <option value="Azul">Azul</option>
+                    <option value="Amarelo">Amarelo</option>
+                    <option value="Branco">Branco</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Cor de Fundo (RF002 / Enum Cor)</label>
+                <select id="selCorFundo">
+                    <option value="Branco">Branco</option>
+                    <option value="Preto">Preto</option>
+                    <option value="Cinza">Cinza</option>
+                    <option value="Azul">Azul</option>
+                    <option value="Amarelo">Amarelo</option>
+                </select>
+            </div>
+
+            <div class="field">
+                <label>Tipo do Componente (RF005 / Enum Tipo)</label>
+                <select id="selTipo">
+                    <option value="Label">Label</option>
+                    <option value="memo">memo</option>
+                    <option value="Edit">Edit</option>
+                </select>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-primary" onclick="mainApp.criarTexto('Maior')">+ Criar Maior Texto()</button>
+                <button class="btn-outline" onclick="mainApp.criarTexto('Menor')">+ Criar Menor Texto()</button>
+            </div>
+        </aside>
+
+        <main class="output-area" id="outputContainer">
+            </main>
+    </div>
+
+    <script>
+        /**
+         * ENUMERAÇÕES (Conforme Diagrama de Classes)
+         */
+        const EnumCor = {
+            "Preto": "#000000",
+            "Cinza": "#808080",
+            "Azul": "#0000FF",
+            "Amarelo": "#FFFF00",
+            "Branco": "#FFFFFF"
+        };
+
+        const EnumTipo = {
+            EDIT: "Edit",
+            MEMO: "memo",
+            LABEL: "Label"
+        };
+
+        /**
+         * CLASSE TextoDeSaida (Conforme Diagrama de Classes)
+         */
+        class TextoDeSaida {
+            constructor(id, conteudo, tamanho, corFonte, corFundo, tipo) {
+                this.id = id || Date.now();
+                this.conteudo = conteudo; // RF004
+                this.tamanhoLetra = parseInt(tamanho); // -Tamanho da Letra: INT
+                this.corFonte = corFonte; // -Cor da Fonte: Enum Cor
+                this.corFundo = corFundo; // -Cor de Fundo: Enum Cor
+                this.tipo = tipo; // -Tipo: Enum Tipo
+            }
+        }
+
+        /**
+         * CONTROLADOR DA APLICAÇÃO (Full Stack Logic)
+         */
+        class AppController {
+            constructor() {
+                this.listaTextos = [];
+                this.init();
+            }
+
+            init() {
+                // RNF003: Tempo de resposta <= 2seg (Performance nativa JS)
+                const data = localStorage.getItem('quest02_textos');
+                if (data) {
+                    this.listaTextos = JSON.parse(data).map(t => 
+                        new TextoDeSaida(t.id, t.conteudo, t.tamanhoLetra, t.corFonte, t.corFundo, t.tipo)
+                    );
+                }
+                this.render();
+            }
+
+            // Implementação dos métodos do diagrama
+            criarTexto(escala) {
+                const conteudo = document.getElementById('txtConteudo').value || "Novo Texto";
+                let tamanho = document.getElementById('numTamanho').value;
+                
+                // Lógica de negócio para os métodos "Maior" e "Menor"
+                if (escala === 'Maior') tamanho = parseInt(tamanho) + 8;
+                if (escala === 'Menor') tamanho = Math.max(8, parseInt(tamanho) - 4);
+
+                const novo = new TextoDeSaida(
+                    null,
+                    conteudo,
+                    tamanho,
+                    document.getElementById('selCorFonte').value,
+                    document.getElementById('selCorFundo').value,
+                    document.getElementById('selTipo').value
+                );
+
+                this.listaTextos.push(novo);
+                this.saveAndRender();
+            }
+
+            excluirTexto(id) {
+                this.listaTextos = this.listaTextos.filter(t => t.id !== id);
+                this.saveAndRender();
+            }
+
+            editarTexto(id) {
+                const texto = this.listaTextos.find(t => t.id === id);
+                if (!texto) return;
+
+                // Preenche o formulário para edição (RNF001)
+                document.getElementById('txtConteudo').value = texto.conteudo;
+                document.getElementById('numTamanho').value = texto.tamanhoLetra;
+                document.getElementById('selCorFonte').value = texto.corFonte;
+                document.getElementById('selCorFundo').value = texto.corFundo;
+                document.getElementById('selTipo').value = texto.tipo;
+                
+                this.excluirTexto(id); // Remove o antigo para substituir pelo novo editado
+            }
+
+            saveAndRender() {
+                localStorage.setItem('quest02_textos', JSON.stringify(this.listaTextos));
+                this.render();
+            }
+
+            render() {
+                const container = document.getElementById('outputContainer');
+                container.innerHTML = '';
+
+                this.listaTextos.forEach(t => {
+                    const card = document.createElement('div');
+                    card.className = 'text-card';
+                    card.style.backgroundColor = EnumCor[t.corFundo]; // RF002
+
+                    // Determina a tag HTML baseada no Tipo (RF005 / RNF002)
+                    let tagHtml = '';
+                    const estilo = `style="color: ${EnumCor[t.corFonte]}; font-size: ${t.tamanhoLetra}px;"`; // RF001, RF003
+
+                    if (t.tipo === 'Label') tagHtml = `<span class="comp-label" ${estilo}>${t.conteudo}</span>`;
+                    else if (t.tipo === 'memo') tagHtml = `<div class="comp-memo" ${estilo}>${t.conteudo}</div>`;
+                    else if (t.tipo === 'Edit') tagHtml = `<input type="text" class="comp-edit" value="${t.conteudo}" ${estilo} readonly>`;
+
+                    card.innerHTML = `
+                        ${tagHtml}
+                        <div class="controls">
+                            <button class="btn-sm btn-outline" onclick="mainApp.editarTexto(${t.id})">Editar</button>
+                            <button class="btn-sm btn-danger" onclick="mainApp.excluirTexto(${t.id})">Excluir</button>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+            }
+        }
+
+        const mainApp = new AppController();
+    </script>
+</body>
+</html>

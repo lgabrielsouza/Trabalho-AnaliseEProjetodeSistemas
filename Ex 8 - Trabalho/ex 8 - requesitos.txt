@@ -1,0 +1,15 @@
+Questão 08
+
+Requisitos funcionais:
+RF001 - Cadastrar nome do cantor ou conjunto ;
+
+RF002 - Cadastrar o título do CD ;
+
+RF003 - Cadastrar o ano de lançamento;
+
+RF004 - Pesquisar CDs na coleção pelo nome ou título.
+
+Requisitos Não funcionais:
+
+RNF001 [Usabilidade/Segurança] - O sistema deve pedir confirmação dos dados antes de salvar o cadastro.
+RNF002 - [desempenho] - Para todas as telas do sistema, o tempo de resposta deve ser <=2seg em 90% dos.casos;

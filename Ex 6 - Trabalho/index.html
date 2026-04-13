@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SistemPDV | Controle Financeiro Profissional</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --border: #334155;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+        }
+
+        @media (max-width: 900px) {
+            .container { grid-template-columns: 1fr; }
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        h2 { font-size: 1.25rem; margin-bottom: 1.5rem; color: var(--text-main); font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+
+        /* Formulários */
+        .form-row { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+        .input-group { display: flex; flex-direction: column; gap: 0.5rem; }
+        label { font-size: 0.8rem; color: var(--text-muted); font-weight: 500; }
+        
+        input, select {
+            background: #0f172a;
+            border: 1px solid var(--border);
+            padding: 0.75rem;
+            border-radius: 8px;
+            color: white;
+            font-size: 0.95rem;
+            transition: border 0.2s;
+        }
+
+        input:focus { outline: none; border-color: var(--primary); }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-add { background: var(--primary); color: white; width: 100%; }
+        .btn-add:hover { background: var(--primary-hover); }
+
+        .btn-checkout { background: var(--success); color: white; width: 100%; margin-top: 1rem; font-size: 1rem; }
+        .btn-checkout:hover { opacity: 0.9; transform: translateY(-1px); }
+
+        /* Tabela */
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th { text-align: left; padding: 1rem; border-bottom: 2px solid var(--border); color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; }
+        td { padding: 1rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+
+        /* Resumo */
+        .summary-item { display: flex; justify-content: space-between; margin-bottom: 1rem; font-size: 0.95rem; }
+        .total-row { border-top: 1px dashed var(--border); margin-top: 1rem; padding-top: 1rem; font-size: 1.25rem; font-weight: 700; color: var(--success); }
+
+        .empty-state { text-align: center; padding: 2rem; color: var(--text-muted); font-style: italic; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="main-content">
+        <div class="card">
+            <h2>📦 RF001 - Novo Item na Comanda</h2>
+            <div class="form-row">
+                <div class="input-group">
+                    <label>Produto / Tipo</label>
+                    <input type="text" id="input-tipo" placeholder="Ex: Café, Almoço...">
+                </div>
+                <div class="input-group">
+                    <label>Valor Unit. (R$)</label>
+                    <input type="number" id="input-valor" step="0.01" placeholder="0.00">
+                </div>
+                <div class="input-group">
+                    <label>Qtd</label>
+                    <input type="number" id="input-qtd" value="1">
+                </div>
+            </div>
+            <button class="btn-add" onclick="ui.adicionarItem()">Adicionar Gasto</button>
+        </div>
+
+        <div class="card" style="margin-top: 2rem;">
+            <h2>📋 RF002 - Gastos da Comanda</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data</th>
+                            <th>Tipo</th>
+                            <th>Qtd</th>
+                            <th>V. Unit</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-gastos">
+                        </tbody>
+                </table>
+                <div id="empty-msg" class="empty-state">Nenhum item registrado.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="card" style="position: sticky; top: 2rem;">
+            <h2>💳 RF004 - Checkout</h2>
+            
+            <div class="input-group" style="margin-bottom: 1.5rem;">
+                <label>Forma de Pagamento</label>
+                <select id="select-pagamento">
+                    <option value="Dinheiro">Dinheiro</option>
+                    <option value="Cartão de Crédito">Cartão de Crédito</option>
+                    <option value="Cartão de Débito">Cartão de Débito</option>
+                    <option value="PIX">PIX</option>
+                </select>
+            </div>
+
+            <div class="summary-box">
+                <div class="summary-item">
+                    <span>Qtd de Itens:</span>
+                    <span id="resumo-qtd">0</span>
+                </div>
+                <div class="summary-item total-row">
+                    <span>TOTAL:</span>
+                    <span id="resumo-total">R$ 0,00</span>
+                </div>
+            </div>
+
+            <button class="btn-checkout" onclick="ui.finalizarComanda()">
+                Finalizar e Gerar Resumo (RF005)
+            </button>
+            
+            <button onclick="ui.limparSistema()" style="background: transparent; border: 1px solid var(--border); color: var(--danger); width: 100%; margin-top: 1rem; font-size: 0.8rem;">
+                Limpar Tudo
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    /**
+     * LÓGICA DE NEGÓCIO - Seguindo o Diagrama de Classes
+     */
+    class Gasto {
+        constructor(tipo, valor, quantidade, formaPagamento) {
+            this.tipo = tipo;                // +tipo: String
+            this.data = new Date();          // +data: date
+            this.valor = parseFloat(valor);  // +valor: double
+            this.quantidade = parseInt(quantidade);
+            this.formaPagamento = formaPagamento; // +formaPagamento: String
+        }
+
+        validarGasto() {
+            return this.tipo.trim() !== "" && this.valor > 0 && this.quantidade > 0;
+        }
+
+        get total() {
+            return this.valor * this.quantidade;
+        }
+    }
+
+    class ControleFinanceiro {
+        constructor() {
+            this.mesReferencia = new Date().getMonth() + 1; // +mesReferencia: int
+            this.anoReferencia = new Date().getFullYear();  // +anoReferencia: int
+            this.listaDeGastos = this.carregarLocalStorage(); // +listaDeGastos
+        }
+
+        adicionarGasto(gasto) {
+            if (gasto.validarGasto()) {
+                this.listaDeGastos.push(gasto);
+                this.salvarLocalStorage();
+                return true;
+            }
+            return false;
+        }
+
+        listarTotalMensal() {
+            return this.listaDeGastos.reduce((total, item) => total + (item.valor * item.quantidade), 0);
+        }
+
+        // Persistência
+        salvarLocalStorage() {
+            localStorage.setItem('SistemPDV_Data', JSON.stringify(this.listaDeGastos));
+        }
+
+        carregarLocalStorage() {
+            const data = localStorage.getItem('SistemPDV_Data');
+            return data ? JSON.parse(data) : [];
+        }
+
+        limpar() {
+            this.listaDeGastos = [];
+            localStorage.removeItem('SistemPDV_Data');
+        }
+    }
+
+    /**
+     * CONTROLADOR DE INTERFACE (UI)
+     */
+    class InterfaceController {
+        constructor() {
+            this.sistema = new ControleFinanceiro();
+            this.render();
+        }
+
+        adicionarItem() {
+            const start = performance.now(); // Monitoramento RNF002
+
+            const tipo = document.getElementById('input-tipo').value;
+            const valor = document.getElementById('input-valor').value;
+            const qtd = document.getElementById('input-qtd').value;
+            const forma = document.getElementById('select-pagamento').value;
+
+            const novoGasto = new Gasto(tipo, valor, qtd, forma);
+
+            if (this.sistema.adicionarGasto(novoGasto)) {
+                this.limparCampos();
+                this.render();
+            } else {
+                alert("Por favor, preencha os dados corretamente.");
+            }
+
+            console.log(`Operação concluída em ${(performance.now() - start).toFixed(2)}ms`);
+        }
+
+        render() {
+            const tbody = document.getElementById('lista-gastos');
+            const emptyMsg = document.getElementById('empty-msg');
+            tbody.innerHTML = "";
+
+            if (this.sistema.listaDeGastos.length === 0) {
+                emptyMsg.style.display = "block";
+            } else {
+                emptyMsg.style.display = "none";
+                this.sistema.listaDeGastos.forEach(item => {
+                    const row = `
+                        <tr>
+                            <td>${new Date(item.data).toLocaleDateString()}</td>
+                            <td><strong>${item.tipo}</strong></td>
+                            <td>${item.quantidade}x</td>
+                            <td>R$ ${parseFloat(item.valor).toFixed(2)}</td>
+                            <td><strong>R$ ${(item.valor * item.quantidade).toFixed(2)}</strong></td>
+                        </tr>
+                    `;
+                    tbody.innerHTML += row;
+                });
+            }
+
+            // Atualiza Resumo (RF003)
+            document.getElementById('resumo-qtd').innerText = this.sistema.listaDeGastos.length;
+            document.getElementById('resumo-total').innerText = `R$ ${this.sistema.listarTotalMensal().toFixed(2)}`;
+        }
+
+        finalizarComanda() {
+            if (this.sistema.listaDeGastos.length === 0) {
+                alert("A comanda está vazia!");
+                return;
+            }
+
+            const forma = document.getElementById('select-pagamento').value;
+            const total = this.sistema.listarTotalMensal().toFixed(2);
+
+            // RF005 - Resumo Final
+            const resumo = `
+--- RESUMO DA COMPRA ---
+Total de Itens: ${this.sistema.listaDeGastos.length}
+Forma de Pagamento: ${forma}
+VALOR TOTAL: R$ ${total}
+------------------------
+Venda finalizada com sucesso!
+            `;
+            alert(resumo);
+            this.limparSistema();
+        }
+
+        limparCampos() {
+            document.getElementById('input-tipo').value = "";
+            document.getElementById('input-valor').value = "";
+            document.getElementById('input-qtd').value = "1";
+        }
+
+        limparSistema() {
+            this.sistema.limpar();
+            this.render();
+        }
+    }
+
+    // Inicialização do Sistema
+    const ui = new InterfaceController();
+
+</script>
+
+</body>
+</html>

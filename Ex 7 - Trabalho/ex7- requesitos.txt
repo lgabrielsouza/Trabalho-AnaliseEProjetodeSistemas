@@ -1,0 +1,17 @@
+Questão 07
+
+Requisitos funcionais:
+RF001 - Cadastrar produto e a unidade (Kg, Unidade, etc);
+
+RF002 - Informar a quantidade prevista e a quantidade que vai comprar de verdade;
+
+RF003 - Atualizar o preço estimado do produto todo mês;
+
+RF004 - Calcular o total da lista multiplicando a quantidade pelo preço;
+
+RF005 - Mostrar o valor total que sobrou ou faltou no mês.
+
+Requisitos Não funcionais:
+
+RNF001 - [segurança] - Acesso à lista protegido por usuário e senha;
+RNF002 - [desempenho] - Para todas as telas do sistema, o tempo de resposta deve ser <=2seg em 90% dos.casos;

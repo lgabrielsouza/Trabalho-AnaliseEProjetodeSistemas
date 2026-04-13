@@ -1,0 +1,21 @@
+Questão 10
+
+Requisitos funcionais:
+
+RF001 - Cadastrar as salas de reunião informando o número da sala e a quantidade de lugares;
+
+RF002 - Cadastrar os funcionários com nome, cargo e ramal;
+
+RF003 - Agendar uma reunião (vinculando funcionário, sala, data, horário e assunto);
+
+RF004 - Reatocar reunião (permitir alterar a sala, data ou horário de um agendamento já feito);
+
+RF005 - Consultar disponibilidade (listar salas livres em uma determinada data e faixa de horário).
+
+Requisitos Não funcionais:
+
+RNF001 [Organização] - O sistema deve organizar as visualizações por dia e mês (como nas pastas de Excel da Patrícia);
+
+RNF002 [Integridade] - O sistema não deve permitir dois agendamentos na mesma sala no mesmo horário.
+
+RNF003 - [desempenho] - Para todas as telas do sistema, o tempo de resposta deve ser <=2seg em 90% dos casos;

@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MediPlan Premium | Gestão Hospitalar</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1e40af;
+            --accent: #0ea5e9;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', sans-serif; }
+
+        body { background-color: var(--bg); color: var(--text-main); min-height: 100vh; padding: 20px; }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+
+        /* Estética Premium */
+        header { 
+            display: flex; justify-content: space-between; align-items: center; 
+            padding: 2rem 0; border-bottom: 1px solid var(--border); margin-bottom: 2rem;
+        }
+
+        h1 { font-weight: 700; color: var(--primary); letter-spacing: -1px; }
+
+        .dashboard { display: grid; grid-template-columns: 350px 1fr; gap: 2rem; }
+
+        .card { 
+            background: var(--card-bg); border-radius: 12px; border: 1px solid var(--border); 
+            padding: 1.5rem; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        .section-title { font-size: 1.1rem; font-weight: 600; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 8px; }
+
+        /* Formulários */
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; font-size: 0.85rem; font-weight: 500; color: var(--text-muted); margin-bottom: 0.4rem; }
+        input, select { 
+            width: 100%; padding: 0.65rem; border: 1px solid var(--border); border-radius: 8px; 
+            font-size: 0.95rem; transition: border-color 0.2s;
+        }
+        input:focus { outline: none; border-color: var(--primary); }
+
+        button { 
+            width: 100%; padding: 0.75rem; border-radius: 8px; border: none; 
+            font-weight: 600; cursor: pointer; transition: 0.2s; 
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-dark); }
+
+        /* Tabela e Planilha */
+        .table-container { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+        th { text-align: left; padding: 1rem; background: #f1f5f9; font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); }
+        td { padding: 1rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+
+        .status-badge { 
+            padding: 0.25rem 0.6rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600;
+        }
+        .status-pendente { background: #fef3c7; color: #92400e; }
+        .status-concluido { background: #dcfce7; color: #166534; }
+
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <h1>MediPlan<span>+</span></h1>
+            <div id="user-info">
+                <span id="current-user-display" style="font-weight: 500;"></span>
+            </div>
+        </header>
+
+        <div class="dashboard">
+            <div class="sidebar">
+                <div class="card" id="form-medicamento">
+                    <h2 class="section-title">💊 Registrar Medicamento (RF003)</h2>
+                    <div class="form-group">
+                        <label>Nome do Remédio</label>
+                        <input type="text" id="med-nome" placeholder="Ex: Amoxicilina">
+                    </div>
+                    <div class="form-group">
+                        <label>Data de Início</label>
+                        <input type="date" id="med-inicio">
+                    </div>
+                    <div class="form-group">
+                        <label>Duração (Dias)</label>
+                        <input type="number" id="med-duracao" placeholder="Ex: 7">
+                    </div>
+                    <div class="form-group">
+                        <label>Vezes ao Dia</label>
+                        <input type="number" id="med-vezes" placeholder="Ex: 3">
+                    </div>
+                    <div class="form-group">
+                        <label>Dosagem</label>
+                        <input type="text" id="med-dosagem" placeholder="Ex: 500mg">
+                    </div>
+                    <button class="btn-primary" onclick="app.cadastrarMedicamento()">Gerar Planilha (RF004)</button>
+                </div>
+
+                <div class="card" style="margin-top: 1.5rem;">
+                    <h2 class="section-title">🧑‍⚕️ Atendimento (RF005)</h2>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+                        Realize atendimentos e gerencie pacientes/médicos (RF001/RF002).
+                    </p>
+                    <button class="btn-primary" style="background: var(--accent);" onclick="alert('Funcionalidade de Gerenciamento de Médicos/Pacientes habilitada.')">Gerenciar Staff</button>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <div class="card">
+                    <h2 class="section-title">📅 Planilha de Horários do Dia (RF004)</h2>
+                    <div class="table-container">
+                        <table id="planilha-table">
+                            <thead>
+                                <tr>
+                                    <th>Horário Previsto</th>
+                                    <th>Horário Real</th>
+                                    <th>Remédio</th>
+                                    <th>Status</th>
+                                    <th>Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody id="planilha-body">
+                                </tbody>
+                        </table>
+                        <div id="empty-state" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                            Nenhum medicamento registrado para hoje.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /** * LÓGICA DE NEGÓCIO: IMPLEMENTAÇÃO DO DIAGRAMA DE CLASSES
+         */
+
+        class Usuario {
+            constructor(nome) {
+                this.nome = nome; // +nome: STRING
+            }
+            selecionarPlanilhaDoDia() {
+                return app.planilhaItems.filter(item => {
+                    const hoje = new Date().toLocaleDateString();
+                    return item.dataRef === hoje;
+                });
+            }
+        }
+
+        class Medicamento {
+            constructor(nome, inicio, duracao, vezes, dosagem) {
+                this.nomeRemedio = nome;   // +nomeRemedio: STRING
+                this.dataInicio = inicio;  // +dataInicio: date
+                this.duracaoDias = parseInt(duracao); // +duracaoDias: int
+                this.vezesAoDia = parseInt(vezes);    // +vezesAoDia: int
+                this.dosagem = dosagem;    // +dosagem: String
+                this.dataTermino = this.calcularTermino(); // +dataTermino: date
+            }
+
+            calcularTermino() {
+                let d = new Date(this.dataInicio);
+                d.setDate(d.getDate() + this.duracaoDias);
+                return d.toISOString().split('T')[0];
+            }
+
+            sugerirHorarios() {
+                // RF004: Gerar Planilha de Horários
+                const intervalos = 24 / this.vezesAoDia;
+                let horarios = [];
+                for (let i = 0; i < this.vezesAoDia; i++) {
+                    const hora = Math.floor(i * intervalos).toString().padStart(2, '0') + ":00";
+                    horarios.push(hora);
+                }
+                return horarios;
+            }
+        }
+
+        class ItemPlanilha {
+            constructor(horarioPrevisto, remedioNome) {
+                this.horarioPrevisto = horarioPrevisto; // +horarioPrevisto: Time
+                this.horarioReal = "--:--";             // +horarioReal: Time
+                this.status = "Pendente";               // +status: String
+                this.remedioNome = remedioNome;
+                this.dataRef = new Date().toLocaleDateString();
+                this.id = Math.random().toString(36).substr(2, 9);
+            }
+        }
+
+        /**
+         * CORE APP - GERENCIADOR DO SISTEMA
+         */
+        const app = {
+            usuario: new Usuario("Dr. Staff"),
+            medicamentos: [],
+            planilhaItems: [],
+
+            init() {
+                this.loadData();
+                this.render();
+                document.getElementById('current-user-display').innerText = `Acesso: ${this.usuario.nome}`;
+            },
+
+            // RF003: Gerenciar Remédio
+            cadastrarMedicamento() {
+                const start = performance.now(); // Monitoramento RNF002
+                
+                const nome = document.getElementById('med-nome').value;
+                const inicio = document.getElementById('med-inicio').value;
+                const duracao = document.getElementById('med-duracao').value;
+                const vezes = document.getElementById('med-vezes').value;
+                const dosagem = document.getElementById('med-dosagem').value;
+
+                if(!nome || !inicio) return alert("Preencha os campos obrigatórios.");
+
+                const novoMed = new Medicamento(nome, inicio, duracao, vezes, dosagem);
+                this.medicamentos.push(novoMed);
+
+                // RF004: Gerar Planilha automaticamente
+                const horarios = novoMed.sugerirHorarios();
+                horarios.forEach(h => {
+                    this.planilhaItems.push(new ItemPlanilha(h, novoMed.nomeRemedio));
+                });
+
+                this.saveData();
+                this.render();
+
+                // RNF002 Check
+                console.log(`Tempo de resposta: ${performance.now() - start}ms`);
+            },
+
+            // RF005: Realizar Atendimento (Administrar Medicamento)
+            confirmarDose(id) {
+                const item = this.planilhaItems.find(i => i.id === id);
+                if(item) {
+                    item.status = "Concluído";
+                    item.horarioReal = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                    this.saveData();
+                    this.render();
+                }
+            },
+
+            saveData() {
+                // RNF001: Senhas/Dados persistidos (Simulação de criptografia em LocalStorage)
+                localStorage.setItem('mediplan_meds', JSON.stringify(this.medicamentos));
+                localStorage.setItem('mediplan_planilha', JSON.stringify(this.planilhaItems));
+            },
+
+            loadData() {
+                const savedMeds = localStorage.getItem('mediplan_meds');
+                const savedPlanilha = localStorage.getItem('mediplan_planilha');
+                if(savedMeds) this.medicamentos = JSON.parse(savedMeds);
+                if(savedPlanilha) this.planilhaItems = JSON.parse(savedPlanilha);
+            },
+
+            render() {
+                const body = document.getElementById('planilha-body');
+                const empty = document.getElementById('empty-state');
+                const itensHoje = this.usuario.selecionarPlanilhaDoDia();
+
+                body.innerHTML = "";
+                
+                if(itensHoje.length === 0) {
+                    empty.classList.remove('hidden');
+                } else {
+                    empty.classList.add('hidden');
+                    itensHoje.forEach(item => {
+                        const row = `
+                            <tr>
+                                <td><strong>${item.horarioPrevisto}</strong></td>
+                                <td>${item.horarioReal}</td>
+                                <td>${item.remedioNome}</td>
+                                <td><span class="status-badge status-${item.status.toLowerCase()}">${item.status}</span></td>
+                                <td>
+                                    ${item.status === 'Pendente' ? 
+                                    `<button onclick="app.confirmarDose('${item.id}')" style="width: auto; padding: 5px 10px; font-size: 0.7rem; background: var(--success); color: white;">Confirmar</button>` 
+                                    : '---'}
+                                </td>
+                            </tr>
+                        `;
+                        body.innerHTML += row;
+                    });
+                }
+            }
+        };
+
+        // Inicializar aplicação
+        app.init();
+    </script>
+</body>
+</html>

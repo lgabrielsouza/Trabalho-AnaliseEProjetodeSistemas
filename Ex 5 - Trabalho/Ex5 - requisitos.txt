@@ -1,0 +1,15 @@
+Questão 05
+
+Requisitos funcionais:
+
+RF001 - Cadastrar o tipo do gasto ;
+RF002 - Cadastrar a data do gasto;
+RF003 - Cadastrar o valor do gasto ;
+RF004 - Cadastrar a forma de pagamento .
+RF005 - Gerenciar os gastos mensais;
+RF006 - Agrupar gastos;
+RF007 - Detalhar pagamento e forma de pagamentos; 
+Requisitos não funcionais: 
+
+RNF001 - [segurança] - Para Gerenciar os gastos é necessarios pedir um usuario e senha para desbloquear o acesso de gerenciamente dos gastos mensais;
+RNF002 - [desempenho] - Para todas as telas do sistema, o tempo de resposta deve ser <=2seg em 90% dos casos; do sistema, o tempo de resposta deve ser <=2seg em 90% dos casos;

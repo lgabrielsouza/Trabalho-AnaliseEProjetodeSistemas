@@ -1,0 +1,15 @@
+Questão 02 - Texto de saída
+
+Requisitos funcionais:
+
+RF001 - Definir tamanho da letra;
+RF002 - Definir cor de fundo;
+RF003 - Definir cor da fonte;
+RF004 - Definir conteúdo do texto;
+RF005 - Definir tipo do componente;
+
+Requisitos não funcionais:
+
+RNF001 - [configuração] - Para cada texto criado deve ser apresentado formas para editar o texto, novo texto ou excluir texto;
+RNF002 - [estilo] - Para cada texto deve ser selecionado apenas um dos componentes de texto e cor;
+RNF003 - [desempenho] - Para todas as telas do sistema, o tempo de resposta deve ser <=2seg em 90% dos casos;

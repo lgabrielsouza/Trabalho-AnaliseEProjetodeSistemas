@@ -1,0 +1,17 @@
+Questão 06
+
+Requisitos funcionais:
+RF001 - Registrar produto e quantidade na comanda numerada;
+
+RF002 - Ler gastos da comanda na saída ao finalizar;
+
+RF003 - Ver valor unitário e calcular o total da compra;
+
+RF004 - Escolher a forma de pagamento;
+
+RF005 - Mostrar o resumo da compra no fim.
+
+Requisitos Não funcionais:
+
+RNF001 - [segurança] - Para Comanda Eletrônica PDV para o atendente da caixa atender o cliente é necessario confirmar que é funcionario;
+RNF002 - [desempenho] - Para todas as telas do sistema, o tempo de resposta deve ser <=2seg em 90% dos casos;

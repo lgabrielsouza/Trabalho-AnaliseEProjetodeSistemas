@@ -1,0 +1,18 @@
+Questão 09
+
+Requisitos funcionais:
+
+RF001 - Cadastrar CD com título, ano e se é coletânea ou duplo;
+
+RF002 - Cadastrar as músicas de cada CD com nome e tempo de duração;
+
+RF003 - Cadastrar a lista de músicos (cantores/bandas);
+
+RF004 - Relacionar vários músicos a um CD (coletânea);
+
+RF005 - Gerar relatório de CDs por músico e músicas por CD.
+
+Requisitos Não funcionais:
+
+RNF001 [Usabilidade] - O sistema deve perguntar se o CD é "Duplo" ou "Coletânea" no momento do cadastro;
+RNF002 [Desempenho] - A busca por músicas e músicos deve ser instantânea ($\le$ 2 seg).

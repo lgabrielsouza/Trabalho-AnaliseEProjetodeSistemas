@@ -1,0 +1,15 @@
+Questão 01
+
+Requisitos funcionais: 
+
+RF001 - Gerenciar data de leitura;
+RF002 - Gerenciar kW gasto;
+RF003 - Gerenciar valor da conta;
+RF004 - Gerenciar data do pagamento;
+RF005 - Gerenciar média de consumo;
+RF006 - Gerenciar data da próxima leitura;
+
+Requisitos não funcionais: 
+
+RNF001 - [desempenho] - Verificar e tabelar os meses de maior e menor consumo;
+RNF002 - [desempenho] - Para todas as telas do sistema, o tempo de resposta deve ser <=2seg em 90% dos casos;

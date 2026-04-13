@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestão de Consumo Energético Premium</title>
+    <style>
+        :root {
+            --primary: #fbbf24;
+            --primary-dark: #d97706;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+            --border: #334155;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Inter', system-ui, sans-serif; }
+
+        body { background-color: var(--bg); color: var(--text); padding: 2rem; min-height: 100vh; }
+
+        .container { max-width: 1100px; margin: 0 auto; display: grid; grid-template-columns: 350px 1fr; gap: 2rem; }
+
+        @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+
+        /* Painel Lateral */
+        .sidebar { background: var(--card); padding: 1.5rem; border-radius: 1rem; border: 1px solid var(--border); height: fit-content; }
+        
+        h2 { color: var(--primary); font-size: 1.25rem; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem; }
+
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; font-size: 0.75rem; text-transform: uppercase; color: #94a3b8; margin-bottom: 0.4rem; letter-spacing: 0.05em; }
+        
+        input { width: 100%; padding: 0.75rem; background: #0f172a; border: 1px solid var(--border); border-radius: 0.5rem; color: white; outline: none; transition: 0.2s; }
+        input:focus { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(251, 191, 36, 0.2); }
+
+        button { width: 100%; padding: 0.8rem; background: var(--primary); color: var(--bg); border: none; border-radius: 0.5rem; font-weight: 700; cursor: pointer; transition: 0.2s; margin-top: 0.5rem; }
+        button:hover { background: var(--primary-dark); transform: translateY(-1px); }
+
+        /* Área Principal */
+        .main-content { display: flex; flex-direction: column; gap: 1.5rem; }
+
+        .stats-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; }
+        .stat-card { background: var(--card); padding: 1.25rem; border-radius: 1rem; border: 1px solid var(--border); text-align: center; }
+        .stat-value { font-size: 1.5rem; font-weight: 800; color: var(--primary); margin-top: 0.5rem; }
+
+        /* Tabela RNF001 */
+        .table-container { background: var(--card); border-radius: 1rem; border: 1px solid var(--border); overflow: hidden; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+        th { background: #1e293b; color: #94a3b8; text-align: left; padding: 1rem; font-weight: 600; border-bottom: 1px solid var(--border); }
+        td { padding: 1rem; border-bottom: 1px solid var(--border); }
+        tr:last-child td { border: none; }
+        tr:hover { background: rgba(255,255,255,0.02); }
+
+        .highlight-max { color: var(--danger); font-weight: bold; }
+        .highlight-min { color: var(--success); font-weight: bold; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <aside class="sidebar">
+            <h2>⚡ Nova Leitura</h2>
+            <div class="form-group">
+                <label>Data da Leitura (RF001)</label>
+                <input type="date" id="dataLeitura">
+            </div>
+            <div class="form-group">
+                <label>Nº Leitura (INT)</label>
+                <input type="number" id="numLeitura" placeholder="0">
+            </div>
+            <div class="form-group">
+                <label>KW Gasto (RF002)</label>
+                <input type="number" id="kwGasto" placeholder="Ex: 150">
+            </div>
+            <div class="form-group">
+                <label>Valor a Pagar (RF003)</label>
+                <input type="number" step="0.01" id="valorPagar" placeholder="R$">
+            </div>
+            <div class="form-group">
+                <label>Data Pagamento (RF004)</label>
+                <input type="date" id="dataPagamento">
+            </div>
+            <div class="form-group">
+                <label>Próxima Leitura (RF006)</label>
+                <input type="date" id="dataProxLeitura">
+            </div>
+            <button onclick="ui.adicionar()">Registrar Conta</button>
+            <button style="background: transparent; border: 1px solid var(--border); color: #94a3b8; margin-top: 1rem;" onclick="ui.limpar()">Limpar Histórico</button>
+        </aside>
+
+        <main class="main-content">
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <label>Menor Consumo</label>
+                    <div id="minConsumo" class="stat-value">-- kW</div>
+                </div>
+                <div class="stat-card">
+                    <label>Maior Consumo</label>
+                    <div id="maxConsumo" class="stat-value">-- kW</div>
+                </div>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Data Leitura</th>
+                            <th>KW Gasto</th>
+                            <th>Valor (R$)</th>
+                            <th>Média (RF005)</th>
+                            <th>Status Pagamento</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabelaCorpo">
+                        </tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        /**
+         * CLASSE CONTA LUZ - REFLEXO DO DIAGRAMA DE CLASSES
+         */
+        class ContaLuz {
+            constructor(dataLeitura, numLeitura, kwGasto, valorPagar, dtPag, mediaConsumo, dataProx) {
+                // Atributos privados do diagrama
+                this.dataLeitura = dataLeitura;    // -Data Leitura: DATE
+                this.numLeitura = numLeitura;      // -Nº Leitura: INT
+                this.kwGasto = kwGasto;            // -KW gasto: INT
+                this.valorPagar = valorPagar;      // -Valor a pagar: FLOAT
+                this.dtPag = dtPag;                // -DT Pag: DATE
+                this.mediaConsumo = mediaConsumo;  // -Media Consumo: FLOAT
+                this.dataProx = dataProx;          // RF006
+            }
+
+            // Os métodos de cálculo operam sobre listas de objetos no controlador
+        }
+
+        /**
+         * SISTEMA DE GERENCIAMENTO (LÓGICA DE NEGÓCIO)
+         */
+        class SistemaContas {
+            constructor() {
+                this.contas = this.carregar();
+            }
+
+            adicionar(conta) {
+                // RNF002: Tempo de resposta verificado via performance.now
+                const start = performance.now();
+                this.contas.push(conta);
+                this.salvar();
+                const end = performance.now();
+                console.log(`Operação concluída em ${(end - start).toFixed(2)}ms`); 
+            }
+
+            // +Calcular Menor Consumo()
+            calcularMenorConsumo() {
+                if (this.contas.length === 0) return 0;
+                return Math.min(...this.contas.map(c => c.kwGasto));
+            }
+
+            // +Calcular Maior Consumo()
+            calcularMaiorConsumo() {
+                if (this.contas.length === 0) return 0;
+                return Math.max(...this.contas.map(c => c.kwGasto));
+            }
+
+            salvar() {
+                localStorage.setItem('contas_luz_v1', JSON.stringify(this.contas));
+            }
+
+            carregar() {
+                const dados = localStorage.getItem('contas_luz_v1');
+                return dados ? JSON.parse(dados) : [];
+            }
+        }
+
+        /**
+         * INTERFACE DO USUÁRIO
+         */
+        class UI {
+            constructor() {
+                this.sistema = new SistemaContas();
+                this.render();
+            }
+
+            adicionar() {
+                const inputs = {
+                    data: document.getElementById('dataLeitura').value,
+                    num: document.getElementById('numLeitura').value,
+                    kw: document.getElementById('kwGasto').value,
+                    valor: document.getElementById('valorPagar').value,
+                    pag: document.getElementById('dataPagamento').value,
+                    prox: document.getElementById('dataProxLeitura').value
+                };
+
+                if (!inputs.data || !inputs.kw) return alert("Preencha os campos obrigatórios.");
+
+                // RF005: Média calculada (simulada por leitura ou fixa conforme regra de negócio)
+                const media = parseFloat(inputs.kw) / 30; 
+
+                const novaConta = new ContaLuz(
+                    inputs.data, 
+                    parseInt(inputs.num), 
+                    parseInt(inputs.kw), 
+                    parseFloat(inputs.valor), 
+                    inputs.pag, 
+                    media.toFixed(2),
+                    inputs.prox
+                );
+
+                this.sistema.adicionar(novaConta);
+                this.render();
+            }
+
+            limpar() {
+                if(confirm("Deseja apagar todo o histórico?")) {
+                    localStorage.removeItem('contas_luz_v1');
+                    this.sistema.contas = [];
+                    this.render();
+                }
+            }
+
+            render() {
+                const corpo = document.getElementById('tabelaCorpo');
+                const minVal = this.sistema.calcularMenorConsumo();
+                const maxVal = this.sistema.calcularMaiorConsumo();
+                
+                corpo.innerHTML = '';
+
+                this.sistema.contas.forEach((c, index) => {
+                    const tr = document.createElement('tr');
+                    
+                    // RNF001: Tabelar e destacar maior/menor
+                    const isMin = c.kwGasto === minVal && this.sistema.contas.length > 1;
+                    const isMax = c.kwGasto === maxVal && this.sistema.contas.length > 1;
+
+                    tr.innerHTML = `
+                        <td>${new Date(c.dataLeitura).toLocaleDateString('pt-br')}</td>
+                        <td class="${isMin ? 'highlight-min' : (isMax ? 'highlight-max' : '')}">
+                            ${c.kwGasto} kW ${isMin ? '▼' : (isMax ? '▲' : '')}
+                        </td>
+                        <td>R$ ${parseFloat(c.valorPagar).toFixed(2)}</td>
+                        <td>${c.mediaConsumo} kW/dia</td>
+                        <td>${c.dtPag ? '✅ Pago em ' + new Date(c.dtPag).toLocaleDateString('pt-br') : '❌ Pendente'}</td>
+                        <td><button onclick="ui.remover(${index})" style="padding: 4px 8px; font-size: 10px; background: var(--danger); width: auto;">X</button></td>
+                    `;
+                    corpo.appendChild(tr);
+                });
+
+                document.getElementById('minConsumo').innerText = `${minVal} kW`;
+                document.getElementById('maxConsumo').innerText = `${maxVal} kW`;
+            }
+
+            remover(index) {
+                this.sistema.contas.splice(index, 1);
+                this.sistema.salvar();
+                this.render();
+            }
+        }
+
+        const ui = new UI();
+    </script>
+</body>
+</html>

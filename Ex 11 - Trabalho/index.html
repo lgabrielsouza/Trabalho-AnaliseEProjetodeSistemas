@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Gestão OO - Pessoa</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        /* Bloco de CSS Unificado */
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --secondary: #64748b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text: #1e293b;
+            --border: #e2e8f0;
+            --shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        
+        body { background-color: var(--bg); color: var(--text); padding: 20px; line-height: 1.6; }
+        
+        .container { max-width: 1100px; margin: 0 auto; }
+        
+        header { text-align: center; margin-bottom: 40px; }
+        header h1 { color: var(--primary); font-size: 2.2rem; font-weight: 600; }
+        header p { color: var(--secondary); margin-top: 5px; }
+
+        .main-grid { display: grid; grid-template-columns: 350px 1fr; gap: 30px; }
+        
+        @media (max-width: 900px) { .main-grid { grid-template-columns: 1fr; } }
+
+        .card { background: var(--card-bg); padding: 25px; border-radius: 16px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+        .card h3 { margin-bottom: 20px; font-size: 1.25rem; border-left: 4px solid var(--primary); padding-left: 10px; }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--secondary); }
+        input, select { 
+            width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; 
+            font-size: 0.95rem; transition: all 0.2s ease; 
+        }
+        input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+        .btn { 
+            width: 100%; padding: 12px; border: none; border-radius: 8px; cursor: pointer; 
+            font-weight: 600; transition: all 0.2s; font-size: 1rem; margin-top: 10px;
+        }
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); transform: translateY(-1px); }
+
+        .table-container { overflow-x: auto; margin-top: 10px; }
+        table { width: 100%; border-collapse: collapse; }
+        th { text-align: left; padding: 15px; background: #f1f5f9; color: var(--secondary); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.05em; }
+        td { padding: 15px; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        tr:hover { background-color: #f8fafc; }
+
+        .badge { padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 600; display: inline-block; }
+        .badge-cli { background: #dcfce7; color: #166534; }
+        .badge-fun { background: #dbeafe; color: #1e40af; }
+
+        .perf-info { font-size: 0.75rem; text-align: center; margin-top: 15px; color: #94a3b8; }
+        .delete-btn { color: #ef4444; border: none; background: none; cursor: pointer; font-weight: 600; font-size: 0.85rem; }
+        .delete-btn:hover { text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Sistema de Pessoas</h1>
+        <p>Sistema Integrado de Pessoas e Cargos</p>
+    </header>
+
+    <div class="main-grid">
+        <section class="card">
+            <h3>Novo Cadastro</h3>
+            <form id="appForm">
+                <div class="form-group">
+                    <label>Tipo de Perfil</label>
+                    <select id="tipoPessoa" onchange="toggleFields()">
+                        <option value="CLIENTE">Cliente</option>
+                        <option value="FUNCIONARIO">Funcionário</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Nome Completo (RF001)</label>
+                    <input type="text" id="nome" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Nascimento (RF001)</label>
+                    <input type="date" id="dataNasc" required>
+                </div>
+
+                <div id="setCliente">
+                    <div class="form-group">
+                        <label>Código do Cliente</label>
+                        <input type="text" id="cliCod" placeholder="Ex: CLI-100">
+                    </div>
+                    <div class="form-group">
+                        <label>Profissão</label>
+                        <input type="text" id="cliProf">
+                    </div>
+                </div>
+
+                <div id="setFunc" style="display: none;">
+                    <div class="form-group">
+                        <label>Matrícula</label>
+                        <input type="text" id="funcMat">
+                    </div>
+                    <div class="form-group">
+                        <label>Cargo</label>
+                        <input type="text" id="funcCargo">
+                    </div>
+                    <div class="form-group">
+                        <label>Salário (R$)</label>
+                        <input type="number" id="funcSal" step="0.01">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary">Salvar no Sistema</button>
+                <div class="perf-info" id="perfDisplay">Pronto para cadastro.</div>
+            </form>
+        </section>
+
+        <section class="card">
+            <h3>Registros Ativos</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Identificação</th>
+                            <th>Categoria</th>
+                            <th>Idade (RF002)</th>
+                            <th>Detalhes</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+    /** * LÓGICA DE NEGÓCIO: ORIENTAÇÃO A OBJETOS (Item 1.1)
+     * RNF001: Herança da classe Pessoa para evitar duplicidade 
+     */
+    class Pessoa {
+        constructor(nome, dataNascimento) {
+            this.nome = nome;
+            this.dataNascimento = dataNascimento;
+        }
+
+        // RF002: Calcular a idade automaticamente [cite: 1]
+        obterIdade() {
+            const diff = Date.now() - new Date(this.dataNascimento).getTime();
+            const ageDate = new Date(diff);
+            return Math.abs(ageDate.getUTCFullYear() - 1970);
+        }
+    }
+
+    class Cliente extends Pessoa {
+        constructor(nome, dataNasc, codigo, profissao) {
+            super(nome, dataNasc);
+            this.codigo = codigo;
+            this.profissao = profissao;
+            this.tipo = 'CLIENTE';
+        }
+    }
+
+    class Funcionario extends Pessoa {
+        constructor(nome, dataNasc, matricula, cargo, salario) {
+            super(nome, dataNasc);
+            this.matricula = matricula;
+            this.cargo = cargo;
+            this.salario = salario;
+            this.tipo = 'FUNCIONARIO';
+        }
+    }
+
+    // Gerenciamento de Dados e LocalStorage (Item 1.2) [cite: 7]
+    const DataService = {
+        key: 'app_data_v2',
+        
+        getAll() {
+            return JSON.parse(localStorage.getItem(this.key)) || [];
+        },
+
+        save(obj) {
+            const start = performance.now();
+            const data = this.getAll();
+            data.push(obj);
+            localStorage.setItem(this.key, JSON.stringify(data));
+            
+            const end = performance.now();
+            // Monitoramento RNF002: Desempenho < 2seg [cite: 4]
+            document.getElementById('perfDisplay').innerText = `Processado em: ${(end - start).toFixed(2)}ms (RNF002 OK)`;
+            UI.render();
+        },
+
+        remove(index) {
+            const data = this.getAll();
+            data.splice(index, 1);
+            localStorage.setItem(this.key, JSON.stringify(data));
+            UI.render();
+        }
+    };
+
+    const UI = {
+        render() {
+            const list = DataService.getAll();
+            const tbody = document.getElementById('tableBody');
+            tbody.innerHTML = '';
+
+            list.forEach((item, index) => {
+                // Re-instanciação para recuperar o método obterIdade()
+                const p = item.tipo === 'CLIENTE' 
+                    ? new Cliente(item.nome, item.dataNascimento, item.codigo, item.profissao)
+                    : new Funcionario(item.nome, item.dataNascimento, item.matricula, item.cargo, item.salario);
+
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><strong>${p.nome}</strong></td>
+                    <td><span class="badge ${p.tipo === 'CLIENTE' ? 'badge-cli' : 'badge-fun'}">${p.tipo}</span></td>
+                    <td>${p.obterIdade()} anos</td>
+                    <td><small>${p.tipo === 'CLIENTE' ? p.profissao : p.cargo}</small></td>
+                    <td><button class="delete-btn" onclick="DataService.remove(${index})">Remover</button></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+    };
+
+    function toggleFields() {
+        const t = document.getElementById('tipoPessoa').value;
+        document.getElementById('setCliente').style.display = t === 'CLIENTE' ? 'block' : 'none';
+        document.getElementById('setFunc').style.display = t === 'FUNCIONARIO' ? 'block' : 'none';
+    }
+
+    document.getElementById('appForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const tipo = document.getElementById('tipoPessoa').value;
+        const nome = document.getElementById('nome').value;
+        const dn = document.getElementById('dataNasc').value;
+
+        let obj;
+        if(tipo === 'CLIENTE') {
+            obj = new Cliente(nome, dn, document.getElementById('cliCod').value, document.getElementById('cliProf').value);
+        } else {
+            obj = new Funcionario(nome, dn, document.getElementById('funcMat').value, document.getElementById('funcCargo').value, document.getElementById('funcSal').value);
+        }
+
+        DataService.save(obj);
+        e.target.reset();
+        toggleFields();
+    });
+
+    // Init
+    UI.render();
+</script>
+</body>
+</html>

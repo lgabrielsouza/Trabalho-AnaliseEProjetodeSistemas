@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Music Collector Pro | Dashboard</title>
+    <style>
+        /* CSS - ESTÉTICA PREMIUM (TEMA DARK/SPOTIFY) */
+        :root {
+            --primary: #1DB954;
+            --bg-dark: #121212;
+            --bg-card: #181818;
+            --text-main: #ffffff;
+            --text-dim: #b3b3b3;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            padding: 40px 20px;
+        }
+
+        header {
+            border-bottom: 1px solid #282828;
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+
+        /* FORMULÁRIOS */
+        .card {
+            background: var(--bg-card);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0 20px 0;
+            background: #2a2a2a;
+            border: 1px solid transparent;
+            border-radius: 4px;
+            color: white;
+            box-sizing: border-box;
+        }
+
+        input:focus { border-color: var(--primary); outline: none; }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: black;
+            font-weight: bold;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s, background 0.2s;
+        }
+
+        button:hover { transform: scale(1.02); background-color: #1ed760; }
+
+        /* LISTAGEM E BUSCA */
+        .search-box { margin-bottom: 20px; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+
+        th { text-align: left; color: var(--text-dim); font-size: 0.8rem; text-transform: uppercase; padding: 10px; }
+        td { padding: 12px 10px; border-top: 1px solid #282828; }
+        tr:hover { background: #282828; }
+
+        .empty-state { text-align: center; color: var(--text-dim); padding: 40px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>💿 Music Collector <span style="color: var(--primary);">Pro</span></h1>
+        <p id="stats">Proprietário: <span id="owner-name"></span> | Total: <span id="total-count">0</span> CDs</p>
+    </header>
+
+    <div class="grid">
+        <!-- ÁREA DE CADASTRO -->
+        <section class="card">
+            <h3>Cadastrar Novo CD</h3>
+            <label>Artista / Conjunto (RF001)</label>
+            <input type="text" id="artistaNome" placeholder="Ex: Pink Floyd">
+            
+            <label>Título do CD (RF002)</label>
+            <input type="text" id="cdTitulo" placeholder="Ex: The Wall">
+            
+            <label>Ano de Lançamento (RF003)</label>
+            <input type="number" id="cdAno" placeholder="Ex: 1979">
+            
+            <button onclick="ui.handleCadastro()">Cadastrar na Coleção</button>
+        </section>
+
+        <!-- ÁREA DE PESQUISA E LISTAGEM -->
+        <section>
+            <div class="search-box">
+                <input type="text" id="search" placeholder="🔍 Pesquisar por título ou artista... (RF004)" onkeyup="ui.handleBusca()">
+            </div>
+            
+            <div class="card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Título</th>
+                            <th>Artista</th>
+                            <th>Ano</th>
+                        </tr>
+                    </thead>
+                    <tbody id="listaCds">
+                        <!-- Gerado via JS -->
+                    </tbody>
+                </table>
+                <div id="no-results" class="empty-state" style="display: none;">Nenhum CD encontrado.</div>
+            </div>
+        </section>
+    </div>
+</div>
+
+<script>
+// ==========================================
+// 1. LÓGICA DE NEGÓCIO (ORIENTADA A OBJETOS)
+// Seguindo exatamente o Diagrama de Classes
+// ==========================================
+
+class Artista {
+    constructor(nome) {
+        this.nome = nome;
+        this.albuns = []; // List<CD>
+    }
+
+    listarCDs() {
+        return this.albuns.map(cd => cd.titulo);
+    }
+}
+
+class CD {
+    constructor(titulo, anoLancamento, artista) {
+        this.titulo = titulo;
+        this.anoLancamento = anoLancamento;
+        this.artista = artista; // Associação com Artista
+    }
+
+    exibirDetalhes() {
+        return `${this.titulo} - ${this.artista.nome} (${this.anoLancamento})`;
+    }
+}
+
+class Colecao {
+    constructor(proprietario) {
+        this.proprietario = proprietario;
+        this.listaCompleta = []; // List<CD>
+    }
+
+    get totalCDS() {
+        return this.listaCompleta.length;
+    }
+
+    cadastrarCD(titulo, ano, nomeArtista) {
+        // Criar instâncias conforme o Diagrama
+        const artista = new Artista(nomeArtista);
+        const novoCD = new CD(titulo, ano, artista);
+        
+        // Relacionamento bidirecional
+        artista.albuns.push(novoCD);
+        this.listaCompleta.push(novoCD);
+        
+        this.salvarNoLocalStorage();
+    }
+
+    buscar(termo) {
+        termo = termo.toLowerCase();
+        return this.listaCompleta.filter(cd => 
+            cd.titulo.toLowerCase().includes(termo) || 
+            cd.artista.nome.toLowerCase().includes(termo)
+        );
+    }
+
+    // Persistência
+    salvarNoLocalStorage() {
+        const dados = this.listaCompleta.map(cd => ({
+            t: cd.titulo,
+            a: cd.anoLancamento,
+            art: cd.artista.nome
+        }));
+        localStorage.setItem('minha_colecao', JSON.stringify(dados));
+    }
+
+    carregarDoLocalStorage() {
+        const salvos = JSON.parse(localStorage.getItem('minha_colecao') || '[]');
+        salvos.forEach(item => this.cadastrarCD(item.t, item.a, item.art));
+    }
+}
+
+// ==========================================
+// 2. CONTROLADOR DE INTERFACE (UI)
+// ==========================================
+
+const minhaColecao = new Colecao("Usuário Premium");
+
+const ui = {
+    init() {
+        minhaColecao.carregarDoLocalStorage();
+        document.getElementById('owner-name').innerText = minhaColecao.proprietario;
+        this.renderizarTabela(minhaColecao.listaCompleta);
+    },
+
+    handleCadastro() {
+        const nome = document.getElementById('artistaNome').value;
+        const titulo = document.getElementById('cdTitulo').value;
+        const ano = document.getElementById('cdAno').value;
+
+        if (!nome || !titulo || !ano) {
+            alert("Preencha todos os campos!");
+            return;
+        }
+
+        // RNF001 - Confirmação antes de salvar
+        const confirmar = confirm(`Deseja salvar o CD?\n\nArtista: ${nome}\nTítulo: ${titulo}\nAno: ${ano}`);
+        
+        if (confirmar) {
+            const start = performance.now(); // Monitorando RNF002
+            
+            minhaColecao.cadastrarCD(titulo, parseInt(ano), nome);
+            this.renderizarTabela(minhaColecao.listaCompleta);
+            this.limparCampos();
+
+            const end = performance.now();
+            console.log(`Tempo de resposta: ${(end - start).toFixed(2)}ms`); // RNF002 Check
+        }
+    },
+
+    handleBusca() {
+        const termo = document.getElementById('search').value;
+        const resultados = minhaColecao.buscar(termo);
+        this.renderizarTabela(resultados);
+    },
+
+    renderizarTabela(lista) {
+        const tbody = document.getElementById('listaCds');
+        const noResults = document.getElementById('no-results');
+        tbody.innerHTML = '';
+
+        if (lista.length === 0) {
+            noResults.style.display = 'block';
+        } else {
+            noResults.style.display = 'none';
+            lista.forEach(cd => {
+                const row = `<tr>
+                    <td><strong>${cd.titulo}</strong></td>
+                    <td>${cd.artista.nome}</td>
+                    <td style="color: var(--text-dim)">${cd.anoLancamento}</td>
+                </tr>`;
+                tbody.innerHTML += row;
+            });
+        }
+        document.getElementById('total-count').innerText = minhaColecao.totalCDS;
+    },
+
+    limparCampos() {
+        document.getElementById('artistaNome').value = '';
+        document.getElementById('cdTitulo').value = '';
+        document.getElementById('cdAno').value = '';
+    }
+};
+
+// Inicializa a aplicação
+ui.init();
+
+</script>
+</body>
+</html>

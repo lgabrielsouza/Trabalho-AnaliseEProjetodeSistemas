@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RoomReserve Pro | Gestão de Salas</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-hover: #1d4ed8;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --success: #10b981;
+            --danger: #ef4444;
+        }
+
+        * { box-sizing: border-box; transition: all 0.2s ease; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text-main);
+            margin: 0;
+            line-height: 1.5;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1rem;
+        }
+
+        .logo { font-size: 1.5rem; font-weight: 600; color: var(--primary); }
+
+        /* Grid Layout */
+        .grid { display: grid; grid-template-columns: 350px 1fr; gap: 2rem; }
+
+        @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+
+        /* Cards & Forms */
+        .card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+        }
+
+        h2 { font-size: 1.1rem; margin-top: 0; margin-bottom: 1.2rem; color: var(--text-main); }
+
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-muted); }
+        
+        input, select {
+            width: 100%;
+            padding: 0.6rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-size: 0.9rem;
+        }
+
+        input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1); }
+
+        .btn {
+            cursor: pointer;
+            padding: 0.6rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            border: none;
+            width: 100%;
+            font-size: 0.9rem;
+        }
+
+        .btn-primary { background: var(--primary); color: white; }
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        /* Agenda Visual (RNF001) */
+        .agenda-header { display: flex; gap: 10px; margin-bottom: 1rem; align-items: center; }
+        
+        table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+        th { text-align: left; padding: 0.75rem; border-bottom: 2px solid var(--border); color: var(--text-muted); }
+        td { padding: 0.75rem; border-bottom: 1px solid var(--border); }
+
+        .badge {
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .badge-room { background: #dbeafe; color: #1e40af; }
+        .badge-time { background: #fef3c7; color: #92400e; }
+
+        .actions { display: flex; gap: 5px; }
+        .btn-sm { padding: 4px 8px; font-size: 0.75rem; width: auto; }
+        .btn-edit { background: #f1f5f9; color: var(--text-main); }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="logo">RoomReserve Pro</div>
+        <div id="stats" style="font-size: 0.9rem; color: var(--text-muted);">
+            0 Salas | 0 Funcionários
+        </div>
+    </header>
+
+    <div class="grid">
+        <!-- Coluna de Cadastros e Filtros -->
+        <aside>
+            <!-- RF001 & RF002 -->
+            <div class="card">
+                <h2>Quick Register</h2>
+                <div id="register-toggle" style="display:flex; gap: 10px; margin-bottom: 1rem;">
+                    <button class="btn btn-sm" onclick="ui.toggleForm('sala')">Sala</button>
+                    <button class="btn btn-sm" onclick="ui.toggleForm('funcionario')">Funcionário</button>
+                </div>
+
+                <div id="form-sala">
+                    <div class="form-group">
+                        <label>Número da Sala</label>
+                        <input type="text" id="sala-num" placeholder="Ex: 101">
+                    </div>
+                    <div class="form-group">
+                        <label>Lugares</label>
+                        <input type="number" id="sala-cap" placeholder="Ex: 10">
+                    </div>
+                    <button class="btn btn-primary" onclick="ui.cadastrarSala()">Salvar Sala</button>
+                </div>
+
+                <div id="form-func" style="display:none">
+                    <div class="form-group">
+                        <label>Nome Completo</label>
+                        <input type="text" id="func-nome">
+                    </div>
+                    <div class="form-group">
+                        <label>Cargo</label>
+                        <input type="text" id="func-cargo">
+                    </div>
+                    <div class="form-group">
+                        <label>Ramal</label>
+                        <input type="text" id="func-ramal">
+                    </div>
+                    <button class="btn btn-primary" onclick="ui.cadastrarFunc()">Salvar Funcionário</button>
+                </div>
+            </div>
+
+            <!-- RF005 - Consulta de Disponibilidade -->
+            <div class="card">
+                <h2>Consultar Salas Livres</h2>
+                <div class="form-group">
+                    <label>Data</label>
+                    <input type="date" id="check-data">
+                </div>
+                <div class="form-group">
+                    <label>Início</label>
+                    <input type="time" id="check-inicio">
+                </div>
+                <div class="form-group">
+                    <label>Fim</label>
+                    <input type="time" id="check-fim">
+                </div>
+                <button class="btn btn-primary" onclick="ui.consultarLivres()">Ver Disponíveis</button>
+                <div id="resultado-livres" style="margin-top: 1rem; font-size: 0.85rem;"></div>
+            </div>
+        </aside>
+
+        <!-- Coluna de Agenda e Agendamento -->
+        <main>
+            <!-- RF003 & RF004 -->
+            <div class="card">
+                <h2 id="agendamento-titulo">Novo Agendamento</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>Funcionário</label>
+                        <select id="res-func"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Sala</label>
+                        <select id="res-sala"></select>
+                    </div>
+                    <div class="form-group">
+                        <label>Data</label>
+                        <input type="date" id="res-data">
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 10px;">
+                    <div class="form-group">
+                        <label>Início</label>
+                        <input type="time" id="res-inicio">
+                    </div>
+                    <div class="form-group">
+                        <label>Fim</label>
+                        <input type="time" id="res-fim">
+                    </div>
+                    <div class="form-group">
+                        <label>Assunto</label>
+                        <input type="text" id="res-assunto" placeholder="Pauta da reunião">
+                    </div>
+                </div>
+                <input type="hidden" id="edit-index" value="">
+                <button class="btn btn-primary" id="btn-agendar" onclick="ui.agendar()">Confirmar Reserva</button>
+            </div>
+
+            <!-- RNF001 - Visualização por Dia/Mês -->
+            <div class="card">
+                <div class="agenda-header">
+                    <h2>Agenda de Reuniões</h2>
+                    <input type="date" id="filtro-agenda" style="width: auto;" onchange="ui.atualizarAgenda()">
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Horário</th>
+                            <th>Sala</th>
+                            <th>Solicitante</th>
+                            <th>Assunto</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-agenda"></tbody>
+                </table>
+            </div>
+        </main>
+    </div>
+</div>
+
+<script>
+// ==========================================
+// 1. CLASSES DO DIAGRAMA (Lógica de Negócio)
+// ==========================================
+
+class Sala {
+    constructor(numero, capacidade) {
+        this.numero = numero;
+        this.capacidadeLugares = capacidade;
+        this.listaReservas = []; // List<Reserva>
+    }
+}
+
+class Funcionario {
+    constructor(nome, cargo, ramal) {
+        this.nome = nome;
+        this.cargo = cargo;
+        this.ramal = ramal;
+        this.listaReservas = []; // List<Reserva>
+    }
+}
+
+class Reserva {
+    constructor(data, inicio, fim, assunto, funcionario, sala) {
+        this.data = data;
+        this.horarioInicio = inicio;
+        this.horarioFim = fim;
+        this.assunto = assunto;
+        this.solicitante = funcionario; // Objeto Funcionário[cite: 2]
+        this.salaAlocada = sala; // Objeto Sala[cite: 2]
+    }
+
+    // RF004 - Método de realocação conforme diagrama[cite: 2]
+    realocar(novaSala, novaData, novoInicio, novoFim) {
+        this.salaAlocada = novaSala;
+        this.data = novaData;
+        this.horarioInicio = novoInicio;
+        this.horarioFim = novoFim;
+    }
+}
+
+class ControleReserva {
+    constructor() {
+        this.salas = [];
+        this.funcionarios = [];
+        this.reservas = []; // Centralizador para persistência
+    }
+
+    // RNF002 - Verificação de conflito (Integridade)
+    verificarConflito(salaNum, data, inicio, fim, ignorarIndex = -1) {
+        return this.reservas.some((r, idx) => {
+            if (idx === ignorarIndex) return false;
+            return r.salaAlocada.numero === salaNum &&
+                   r.data === data &&
+                   ((inicio >= r.horarioInicio && inicio < r.horarioFim) ||
+                    (fim > r.horarioInicio && fim <= r.horarioFim) ||
+                    (inicio <= r.horarioInicio && fim >= r.horarioFim));
+        });
+    }
+
+    // RF005 - Consultar salas livres no diagrama[cite: 2]
+    consultarSalasLivres(data, inicio, fim) {
+        return this.salas.filter(sala => !this.verificarConflito(sala.numero, data, inicio, fim));
+    }
+}
+
+// ==========================================
+// 2. CONTROLADOR DE INTERFACE (UI)
+// ==========================================
+
+const core = new ControleReserva();
+
+const ui = {
+    init() {
+        this.loadData();
+        this.populateSelects();
+        this.atualizarAgenda();
+        this.setToday();
+    },
+
+    setToday() {
+        const today = new Date().toISOString().split('T')[0];
+        document.getElementById('res-data').value = today;
+        document.getElementById('filtro-agenda').value = today;
+        document.getElementById('check-data').value = today;
+    },
+
+    toggleForm(tipo) {
+        document.getElementById('form-sala').style.display = tipo === 'sala' ? 'block' : 'none';
+        document.getElementById('form-func').style.display = tipo === 'funcionario' ? 'block' : 'none';
+    },
+
+    cadastrarSala() {
+        const num = document.getElementById('sala-num').value;
+        const cap = document.getElementById('sala-cap').value;
+        if(!num || !cap) return alert("Preencha todos os campos");
+        
+        core.salas.push(new Sala(num, parseInt(cap)));
+        this.saveAndRefresh();
+        alert("Sala cadastrada!");
+    },
+
+    cadastrarFunc() {
+        const nome = document.getElementById('func-nome').value;
+        const cargo = document.getElementById('func-cargo').value;
+        const ramal = document.getElementById('func-ramal').value;
+        if(!nome || !cargo) return alert("Preencha nome e cargo");
+
+        core.funcionarios.push(new Funcionario(nome, cargo, ramal));
+        this.saveAndRefresh();
+        alert("Funcionário cadastrado!");
+    },
+
+    agendar() {
+        const funcIdx = document.getElementById('res-func').value;
+        const salaIdx = document.getElementById('res-sala').value;
+        const data = document.getElementById('res-data').value;
+        const inicio = document.getElementById('res-inicio').value;
+        const fim = document.getElementById('res-fim').value;
+        const assunto = document.getElementById('res-assunto').value;
+        const editIdx = document.getElementById('edit-index').value;
+
+        if(!data || !inicio || !fim || !assunto) return alert("Preencha todos os campos");
+        if(inicio >= fim) return alert("Horário de fim deve ser após o início");
+
+        const sala = core.salas[salaIdx];
+        const func = core.funcionarios[funcIdx];
+
+        // RNF002 - Checar disponibilidade
+        const conflito = core.verificarConflito(sala.numero, data, inicio, fim, editIdx === "" ? -1 : parseInt(editIdx));
+        if(conflito) return alert("ERRO: Sala já ocupada neste horário!");
+
+        if(editIdx === "") {
+            // RF003
+            core.reservas.push(new Reserva(data, inicio, fim, assunto, func, sala));
+        } else {
+            // RF004 - Realocar
+            const res = core.reservas[parseInt(editIdx)];
+            res.realocar(sala, data, inicio, fim);
+            res.assunto = assunto;
+            res.solicitante = func;
+            document.getElementById('edit-index').value = "";
+            document.getElementById('agendamento-titulo').innerText = "Novo Agendamento";
+            document.getElementById('btn-agendar').innerText = "Confirmar Reserva";
+        }
+
+        this.saveAndRefresh();
+    },
+
+    consultarLivres() {
+        const data = document.getElementById('check-data').value;
+        const ini = document.getElementById('check-inicio').value;
+        const fim = document.getElementById('check-fim').value;
+        
+        if(!data || !ini || !fim) return alert("Preencha data e faixa de horário");
+        
+        const livres = core.consultarSalasLivres(data, ini, fim);
+        const html = livres.length > 0 
+            ? livres.map(s => `• Sala ${s.numero} (${s.capacidadeLugares} lug.)`).join('<br>')
+            : "Nenhuma sala disponível.";
+        
+        document.getElementById('resultado-livres').innerHTML = `<strong>Livres:</strong><br>${html}`;
+    },
+
+    prepararEdicao(index) {
+        const res = core.reservas[index];
+        document.getElementById('res-data').value = res.data;
+        document.getElementById('res-inicio').value = res.horarioInicio;
+        document.getElementById('res-fim').value = res.horarioFim;
+        document.getElementById('res-assunto').value = res.assunto;
+        document.getElementById('edit-index').value = index;
+        
+        document.getElementById('agendamento-titulo').innerText = "✏️ Realocar Reunião (RF004)";
+        document.getElementById('btn-agendar').innerText = "Atualizar Reserva";
+        window.scrollTo(0, 0);
+    },
+
+    saveAndRefresh() {
+        localStorage.setItem('room_reserve_data', JSON.stringify(core));
+        this.populateSelects();
+        this.atualizarAgenda();
+        this.updateStats();
+    },
+
+    loadData() {
+        const raw = localStorage.getItem('room_reserve_data');
+        if(raw) {
+            const parsed = JSON.parse(raw);
+            core.salas = parsed.salas;
+            core.funcionarios = parsed.funcionarios;
+            // Reinstanciar para manter os métodos das classes
+            core.reservas = parsed.reservas.map(r => {
+                const res = new Reserva(r.data, r.horarioInicio, r.horarioFim, r.assunto, r.solicitante, r.salaAlocada);
+                return res;
+            });
+        }
+        this.updateStats();
+    },
+
+    updateStats() {
+        document.getElementById('stats').innerText = `${core.salas.length} Salas | ${core.funcionarios.length} Funcionários`;
+    },
+
+    populateSelects() {
+        const sSala = document.getElementById('res-sala');
+        const sFunc = document.getElementById('res-func');
+        
+        sSala.innerHTML = core.salas.map((s, i) => `<option value="${i}">Sala ${s.numero}</option>`).join('');
+        sFunc.innerHTML = core.funcionarios.map((f, i) => `<option value="${i}">${f.nome}</option>`).join('');
+    },
+
+    atualizarAgenda() {
+        const dataFiltro = document.getElementById('filtro-agenda').value;
+        const tbody = document.getElementById('tabela-agenda');
+        
+        const filtradas = core.reservas
+            .map((r, i) => ({...r, originalIndex: i}))
+            .filter(r => r.data === dataFiltro)
+            .sort((a, b) => a.horarioInicio.localeCompare(b.horarioInicio));
+
+        tbody.innerHTML = filtradas.map(r => `
+            <tr>
+                <td><span class="badge badge-time">${r.horarioInicio} - ${r.horarioFim}</span></td>
+                <td><span class="badge badge-room">Sala ${r.salaAlocada.numero}</span></td>
+                <td><strong>${r.solicitante.nome}</strong><br><small>${r.solicitante.cargo}</small></td>
+                <td>${r.assunto}</td>
+                <td class="actions">
+                    <button class="btn btn-sm btn-edit" onclick="ui.prepararEdicao(${r.originalIndex})">Editar</button>
+                </td>
+            </tr>
+        `).join('') || '<tr><td colspan="5" style="text-align:center">Nenhuma reunião para este dia.</td></tr>';
+    }
+};
+
+ui.init();
+</script>
+</body>
+</html>

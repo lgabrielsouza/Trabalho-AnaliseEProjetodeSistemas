@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartList Pro | Gestão de Compras</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0f172a;
+            --accent: #3b82f6;
+            --success: #10b981;
+            --danger: #ef4444;
+            --bg: #f1f5f9;
+            --surface: #ffffff;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --border: #e2e8f0;
+            --radius: 12px;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; }
+        body { background-color: var(--bg); color: var(--text-main); padding: 2rem 1rem; }
+
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        /* Header Estilizado */
+        header { 
+            margin-bottom: 2.5rem; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: flex-end;
+            border-bottom: 2px solid var(--border);
+            padding-bottom: 1rem;
+        }
+        h1 { font-size: 1.8rem; font-weight: 700; color: var(--primary); }
+        .mes-badge { background: var(--primary); color: white; padding: 0.5rem 1rem; border-radius: 20px; font-size: 0.85rem; font-weight: 600; }
+
+        /* Cards e Layout */
+        .card { 
+            background: var(--surface); 
+            border-radius: var(--radius); 
+            padding: 1.5rem; 
+            box-shadow: var(--shadow); 
+            margin-bottom: 1.5rem; 
+            border: 1px solid var(--border);
+        }
+
+        .section-title { font-size: 1rem; font-weight: 700; margin-bottom: 1.2rem; color: var(--text-sub); text-transform: uppercase; letter-spacing: 0.05em; }
+
+        /* Formulário Responsivo */
+        .grid-form { 
+            display: grid; 
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); 
+            gap: 1rem; 
+        }
+
+        .input-box { display: flex; flex-direction: column; gap: 0.4rem; }
+        label { font-size: 0.75rem; font-weight: 700; color: var(--text-sub); }
+        input, select { 
+            padding: 0.75rem; 
+            border: 1px solid var(--border); 
+            border-radius: 8px; 
+            font-size: 0.9rem; 
+            transition: all 0.2s; 
+        }
+        input:focus { outline: none; border-color: var(--accent); ring: 2px solid #3b82f633; }
+
+        button { 
+            background: var(--accent); 
+            color: white; 
+            border: none; 
+            padding: 0.8rem 1.5rem; 
+            border-radius: 8px; 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: transform 0.1s, opacity 0.2s; 
+        }
+        button:hover { opacity: 0.9; }
+        button:active { transform: scale(0.98); }
+
+        /* Tabela Premium */
+        .table-wrapper { overflow-x: auto; margin-top: 1rem; }
+        table { width: 100%; border-collapse: collapse; min-width: 600px; }
+        th { text-align: left; padding: 1rem; font-size: 0.75rem; color: var(--text-sub); border-bottom: 2px solid var(--border); }
+        td { padding: 1rem; border-bottom: 1px solid var(--border); font-size: 0.9rem; }
+        tr:hover { background: #f8fafc; }
+
+        /* Dashboard de Resultados (RF005) */
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 1rem; }
+        .stat-card { padding: 1.5rem; border-radius: var(--radius); display: flex; flex-direction: column; gap: 0.5rem; }
+        .stat-label { font-size: 0.85rem; font-weight: 600; }
+        .stat-value { font-size: 1.6rem; font-weight: 800; }
+
+        .bg-neutral { background: #f1f5f9; color: #475569; }
+        .bg-success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .bg-danger { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+
+        .btn-delete { color: var(--danger); background: none; padding: 0; font-size: 0.8rem; text-decoration: underline; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header>
+            <div>
+                <h1>SmartList Pro</h1>
+                <p style="color: var(--text-sub); font-size: 0.9rem;">Gestão Inteligente de Compras</p>
+            </div>
+            <div id="mes-display" class="mes-badge">Selecione o mês</div>
+        </header>
+
+        <!-- Configuração e Cadastro (RF001, RF002, RF003) -->
+        <div class="card">
+            <h2 class="section-title">Novo Item na Lista</h2>
+            <div class="grid-form">
+                <div class="input-box">
+                    <label>Mês de Referência</label>
+                    <input type="month" id="input-mes" onchange="ui.updateMes(this.value)">
+                </div>
+                <div class="input-box">
+                    <label>Produto (RF001)</label>
+                    <input type="text" id="p-nome" placeholder="ex: Café">
+                </div>
+                <div class="input-box">
+                    <label>Unidade</label>
+                    <select id="p-unidade">
+                        <option value="Unid">Unidade</option>
+                        <option value="Kg">Kg</option>
+                        <option value="Litro">Litro</option>
+                        <option value="Cx">Caixa</option>
+                    </select>
+                </div>
+                <div class="input-box">
+                    <label>Preço Est. (RF003)</label>
+                    <input type="number" id="p-preco" step="0.01" placeholder="0.00">
+                </div>
+                <div class="input-box">
+                    <label>Qtd Prevista (RF002)</label>
+                    <input type="number" id="p-qtd-p" step="0.1">
+                </div>
+                <div class="input-box">
+                    <label>Qtd Real (RF002)</label>
+                    <input type="number" id="p-qtd-r" step="0.1">
+                </div>
+                <div class="input-box" style="justify-content: flex-end;">
+                    <button onclick="ui.handleAddItem()">Adicionar</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabela de Dados (RF004) -->
+        <div class="card">
+            <h2 class="section-title">Itens Adicionados</h2>
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Produto / Unid.</th>
+                            <th>Preço Est.</th>
+                            <th>Qtd Prev.</th>
+                            <th>Qtd Real</th>
+                            <th>Subtotal Real (RF004)</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="lista-corpo"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Resumo Financeiro (RF005) -->
+        <div class="stats-grid">
+            <div class="stat-card bg-neutral">
+                <span class="stat-label">Total Estimado</span>
+                <span class="stat-value" id="total-est">R$ 0,00</span>
+            </div>
+            <div class="stat-card bg-neutral">
+                <span class="stat-label">Total Real Comprado</span>
+                <span class="stat-value" id="total-real">R$ 0,00</span>
+            </div>
+            <div class="stat-card" id="card-saldo">
+                <span class="stat-label" id="label-saldo">Balanço do Mês</span>
+                <span class="stat-value" id="total-saldo">R$ 0,00</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * LÓGICA DE NEGÓCIO - IMPLEMENTAÇÃO DO DIAGRAMA DE CLASSES
+         */
+        class Produto {
+            constructor(nome, unidadeCompra, precoEstimado) {
+                this.nome = nome;
+                this.unidadeCompra = unidadeCompra;
+                this.precoEstimado = parseFloat(precoEstimado);
+            }
+
+            atualizarPreco(novoPreco) {
+                this.precoEstimado = parseFloat(novoPreco);
+            }
+        }
+
+        class ItemCompra {
+            constructor(produto, quantidadePrevista, quantidadeReal) {
+                this.produto = produto; // Objeto Produto
+                this.quantidadePrevista = parseFloat(quantidadePrevista);
+                this.quantidadeReal = parseFloat(quantidadeReal);
+                this.subtotalEstimado = 0;
+                this.calcularSubtotal();
+            }
+
+            // RF004: Multiplicação quantidade * preço
+            calcularSubtotal() {
+                this.subtotalEstimado = this.quantidadeReal * this.produto.precoEstimado;
+                return this.subtotalEstimado;
+            }
+
+            get subtotalPrevisto() {
+                return this.quantidadePrevista * this.produto.precoEstimado;
+            }
+        }
+
+        class ListaMensal {
+            constructor(mesReferencia = "") {
+                this.mesReferencia = mesReferencia;
+                this.itens = [];
+                this.valorTotalLista = 0;
+            }
+
+            adicionarItem(item) {
+                this.itens.push(item);
+                this.gerarTotal();
+            }
+
+            gerarTotal() {
+                this.valorTotalLista = this.itens.reduce((acc, i) => acc + i.calcularSubtotal(), 0);
+                return this.valorTotalLista;
+            }
+
+            getTotalPrevisto() {
+                return this.itens.reduce((acc, i) => acc + i.subtotalPrevisto, 0);
+            }
+        }
+
+        /**
+         * UI CONTROLLER & PERSISTÊNCIA
+         */
+        const ui = {
+            lista: new ListaMensal(),
+
+            init() {
+                const data = localStorage.getItem('smartlist_data');
+                if (data) {
+                    const parsed = JSON.parse(data);
+                    this.lista.mesReferencia = parsed.mesReferencia;
+                    parsed.itens.forEach(i => {
+                        const p = new Produto(i.produto.nome, i.produto.unidadeCompra, i.produto.precoEstimado);
+                        this.lista.adicionarItem(new ItemCompra(p, i.quantidadePrevista, i.quantidadeReal));
+                    });
+                    document.getElementById('input-mes').value = parsed.mesReferencia;
+                }
+                this.render();
+            },
+
+            save() {
+                localStorage.setItem('smartlist_data', JSON.stringify(this.lista));
+            },
+
+            updateMes(val) {
+                this.lista.mesReferencia = val;
+                this.save();
+                this.render();
+            },
+
+            handleAddItem() {
+                const nome = document.getElementById('p-nome').value;
+                const unid = document.getElementById('p-unidade').value;
+                const preco = document.getElementById('p-preco').value;
+                const qp = document.getElementById('p-qtd-p').value;
+                const qr = document.getElementById('p-qtd-r').value;
+
+                if (!nome || !preco || !qp || !qr) return alert("Preencha os campos obrigatórios");
+
+                const item = new ItemCompra(new Produto(nome, unid, preco), qp, qr);
+                this.lista.adicionarItem(item);
+                
+                this.save();
+                this.render();
+                this.clear();
+            },
+
+            removeItem(index) {
+                this.lista.itens.splice(index, 1);
+                this.save();
+                this.render();
+            },
+
+            render() {
+                const start = performance.now(); // RNF002: Monitoramento
+
+                document.getElementById('mes-display').innerText = this.lista.mesReferencia || "Mês não definido";
+                
+                const corpo = document.getElementById('lista-corpo');
+                corpo.innerHTML = "";
+
+                this.lista.itens.forEach((item, idx) => {
+                    corpo.innerHTML += `
+                        <tr>
+                            <td><strong>${item.produto.nome}</strong><br><small>${item.produto.unidadeCompra}</small></td>
+                            <td>R$ ${item.produto.precoEstimado.toFixed(2)}</td>
+                            <td>${item.quantidadePrevista}</td>
+                            <td>${item.quantidadeReal}</td>
+                            <td><strong>R$ ${item.subtotalEstimado.toFixed(2)}</strong></td>
+                            <td><button class="btn-delete" onclick="ui.removeItem(${idx})">Remover</button></td>
+                        </tr>
+                    `;
+                });
+
+                // RF005: Valor que sobrou ou faltou
+                const totalP = this.lista.getTotalPrevisto();
+                const totalR = this.lista.gerarTotal();
+                const saldo = totalP - totalR;
+
+                document.getElementById('total-est').innerText = `R$ ${totalP.toFixed(2)}`;
+                document.getElementById('total-real').innerText = `R$ ${totalR.toFixed(2)}`;
+                
+                const saldoEl = document.getElementById('total-saldo');
+                const labelEl = document.getElementById('label-saldo');
+                const cardSaldo = document.getElementById('card-saldo');
+
+                saldoEl.innerText = `R$ ${Math.abs(saldo).toFixed(2)}`;
+                
+                if (saldo >= 0) {
+                    labelEl.innerText = "Sobrou no Orçamento (RF005)";
+                    cardSaldo.className = "stat-card bg-success";
+                } else {
+                    labelEl.innerText = "Faltou no Orçamento (RF005)";
+                    cardSaldo.className = "stat-card bg-danger";
+                }
+
+                console.log(`Renderizado em ${(performance.now() - start).toFixed(2)}ms`); // RNF002
+            },
+
+            clear() {
+                ['p-nome', 'p-preco', 'p-qtd-p', 'p-qtd-r'].forEach(id => document.getElementById(id).value = "");
+            }
+        };
+
+        window.onload = () => ui.init();
+    </script>
+</body>
+</html>

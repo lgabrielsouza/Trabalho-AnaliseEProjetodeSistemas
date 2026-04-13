@@ -1,0 +1,14 @@
+Questão 03
+
+Requisitos funcionais: 
+
+RF001 - Gerenciar boneco;
+RF002 - Gerenciar nome;
+RF003 - Gerenciar coordenadas x e y;
+RF004 - Gerenciar direção (cima, baixo, direita e esquerda);
+
+Requisitos não funcionais:
+
+RNF001 - [desempenho] - Para cada posição o boneco só pode ter duas coordenadas (x e y) e apenas uma das direções (cima, baixo, direita ou esquerda);
+
+RNF002 - [desempenho] - Para todas as telas do sistema, o tempo de resposta deve ser <=2seg em 90% dos casos;

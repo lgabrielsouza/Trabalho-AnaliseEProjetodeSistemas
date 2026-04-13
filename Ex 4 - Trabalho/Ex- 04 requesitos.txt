@@ -1,0 +1,14 @@
+Questão 04
+
+Requisitos funcionais:
+
+RF001 - Gerenciar Pacientes;
+RF002 - Gerenciar Médico;
+RF003 - Gerenciar Remédio;
+RF004 - Gerar Planilha de Horários Rem.;
+RF005 - Realizar Atendimento;
+
+Requisitos não funcionais: 
+
+RNF001 - [segurança] - Para todos os usuários do sistema suas senhas devem ser criptografadas em 100% dos casos;
+RNF002 - [desempenho] - Para todas as telas do sistema, o tempo de resposta deve ser <=2seg em 90% dos casos;

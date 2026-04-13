@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulador de Boneco - Sistema de Gerenciamento</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --primary-hover: #4f46e5;
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --accent: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            width: 100%;
+            max-width: 900px;
+            border-radius: 16px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            overflow: hidden;
+            border: 1px solid #334155;
+        }
+
+        @media (max-width: 768px) {
+            .container { grid-template-columns: 1fr; }
+        }
+
+        /* Coluna de Configuração */
+        .config-panel {
+            padding: 40px;
+            border-right: 1px solid #334155;
+        }
+
+        h1 { font-size: 1.5rem; margin-bottom: 24px; color: var(--primary); }
+
+        .form-group { margin-bottom: 20px; }
+
+        label { display: block; margin-bottom: 8px; font-size: 0.875rem; color: var(--text-muted); }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: white;
+            outline: none;
+            transition: border 0.2s;
+        }
+
+        input:focus { border-color: var(--primary); }
+
+        button {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 10px;
+        }
+
+        button:hover { background-color: var(--primary-hover); transform: translateY(-1px); }
+        
+        .btn-move { background-color: var(--accent); margin-top: 20px; }
+
+        /* Coluna de Visualização */
+        .display-panel {
+            padding: 40px;
+            background: radial-gradient(circle at center, #1e293b 0%, #0f172a 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .world-grid {
+            width: 250px;
+            height: 250px;
+            border: 2px dashed #334155;
+            position: relative;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        #boneco-visual {
+            width: 40px;
+            height: 40px;
+            background: var(--primary);
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 0 20px rgba(99, 102, 241, 0.4);
+        }
+
+        #boneco-visual::after {
+            content: '▲';
+            font-size: 12px;
+            color: white;
+            transition: transform 0.3s;
+        }
+
+        .status-card {
+            background: rgba(15, 23, 42, 0.6);
+            padding: 15px;
+            border-radius: 8px;
+            width: 100%;
+            font-size: 0.9rem;
+            border: 1px solid #334155;
+        }
+
+        .status-line { display: flex; justify-content: space-between; margin-bottom: 5px; }
+        .status-label { color: var(--text-muted); }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <section class="config-panel">
+            <h1>Configuração do Boneco</h1>
+            
+            <div class="form-group">
+                <label>Nome do Boneco (RF002)</label>
+                <input type="text" id="inputNome" placeholder="Ex: Robô-01">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label>Posição X (RF003)</label>
+                    <input type="number" id="inputX" value="0">
+                </div>
+                <div class="form-group">
+                    <label>Posição Y (RF003)</label>
+                    <input type="number" id="inputY" value="0">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Direção Inicial (RF004)</label>
+                <select id="selectDirecao">
+                    <option value="Cima">Cima</option>
+                    <option value="Baixo">Baixo</option>
+                    <option value="Esquerda">Esquerda</option>
+                    <option value="Direita">Direita</option>
+                </select>
+            </div>
+
+            <button onclick="app.criarNovoBoneco()">Criar Boneco (+Criar um boneco())</button>
+            <button class="btn-move" onclick="app.movimentarBoneco()">Movimentar (+Movimentar um boneco())</button>
+        </section>
+
+        <section class="display-panel">
+            <div class="world-grid">
+                <div id="boneco-visual"></div>
+            </div>
+
+            <div class="status-card">
+                <div class="status-line">
+                    <span class="status-label">Nome:</span>
+                    <span id="statusNome">-</span>
+                </div>
+                <div class="status-line">
+                    <span class="status-label">Coordenadas:</span>
+                    <span id="statusCoord">(0, 0)</span>
+                </div>
+                <div class="status-line">
+                    <span class="status-label">Direção:</span>
+                    <span id="statusDir">-</span>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <script>
+        /**
+         * LÓGICA DE NEGÓCIO - IMPLEMENTAÇÃO DO DIAGRAMA DE CLASSES
+         * Seguindo rigorosamente os Requisitos Funcionais e o Diagrama fornecido.
+         */
+
+        // Enumeração de Direção (Conforme Diagrama)
+        const EnumDirecao = {
+            CIMA: "Cima",
+            BAIXO: "Baixo",
+            ESQUERDA: "Esquerda",
+            DIREITA: "Direita"
+        };
+
+        // Classe Boneco (Conforme Diagrama)
+        class Boneco {
+            constructor(nome, x, y, direcao) {
+                this.nome = nome; // -Nome: STRING
+                this.posicaoX = parseInt(x); // -Posição da coordenada X: INT
+                this.posicaoY = parseInt(y); // -Posição da coordenada Y: INT
+                this.direcaoAtual = direcao; // -Direção Atual: Enum Direção
+            }
+
+            // +Movimentar um boneco()
+            movimentar(passo = 20) {
+                // RNF001: Para cada posição o boneco só pode ter duas coordenadas e uma direção
+                switch(this.direcaoAtual) {
+                    case EnumDirecao.CIMA: this.posicaoY -= passo; break;
+                    case EnumDirecao.BAIXO: this.posicaoY += passo; break;
+                    case EnumDirecao.ESQUERDA: this.posicaoX -= passo; break;
+                    case EnumDirecao.DIREITA: this.posicaoX += passo; break;
+                }
+            }
+        }
+
+        /**
+         * CONTROLADOR DA APLICAÇÃO (FULL STACK LOGIC)
+         */
+        class AppController {
+            constructor() {
+                this.boneco = null;
+                this.init();
+            }
+
+            init() {
+                // Carregar do LocalStorage se existir
+                const saved = localStorage.getItem('dados_boneco');
+                if (saved) {
+                    const data = JSON.parse(saved);
+                    this.boneco = new Boneco(data.nome, data.posicaoX, data.posicaoY, data.direcaoAtual);
+                    this.atualizarInterface();
+                }
+            }
+
+            // Implementação do método "+Criar um boneco()" do Diagrama
+            criarNovoBoneco() {
+                // RNF002: Simulação de tempo de resposta <= 2seg (Performance)
+                const inicio = performance.now();
+
+                const nome = document.getElementById('inputNome').value || "Boneco Padrão";
+                const x = document.getElementById('inputX').value;
+                const y = document.getElementById('inputY').value;
+                const dir = document.getElementById('selectDirecao').value;
+
+                this.boneco = new Boneco(nome, x, y, dir);
+                this.salvar();
+                this.atualizarInterface();
+
+                const fim = performance.now();
+                console.log(`Tempo de resposta: ${(fim - inicio).toFixed(2)}ms`); // Monitoramento RNF002
+            }
+
+            movimentarBoneco() {
+                if (!this.boneco) return alert("Crie um boneco primeiro!");
+                
+                // Atualiza direção baseada no select antes de mover (RF004)
+                this.boneco.direcaoAtual = document.getElementById('selectDirecao').value;
+                
+                this.boneco.movimentar();
+                this.salvar();
+                this.atualizarInterface();
+            }
+
+            salvar() {
+                localStorage.setItem('dados_boneco', JSON.stringify(this.boneco));
+            }
+
+            atualizarInterface() {
+                if (!this.boneco) return;
+
+                // Atualizar textos
+                document.getElementById('statusNome').innerText = this.boneco.nome;
+                document.getElementById('statusCoord').innerText = `(${this.boneco.posicaoX}, ${this.boneco.posicaoY})`;
+                document.getElementById('statusDir').innerText = this.boneco.direcaoAtual;
+
+                // Atualizar Elemento Visual
+                const visual = document.getElementById('boneco-visual');
+                
+                // Mapear rotação visual baseada na direção
+                let rotation = 0;
+                if(this.boneco.direcaoAtual === EnumDirecao.BAIXO) rotation = 180;
+                if(this.boneco.direcaoAtual === EnumDirecao.ESQUERDA) rotation = 270;
+                if(this.boneco.direcaoAtual === EnumDirecao.DIREITA) rotation = 90;
+
+                // Centralizar visualmente no grid (125px é o centro)
+                visual.style.left = `calc(50% + ${this.boneco.posicaoX}px - 20px)`;
+                visual.style.top = `calc(50% + ${this.boneco.posicaoY}px - 20px)`;
+                visual.style.transform = `rotate(${rotation}deg)`;
+            }
+        }
+
+        // Inicializar aplicação
+        const app = new AppController();
+    </script>
+</body>
+</html>

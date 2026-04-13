@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MusicManager Pro - Gestão de CDs</title>
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #e74c3c;
+            --bg: #f4f7f6;
+            --card: #ffffff;
+            --text: #333;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        body { background-color: var(--bg); color: var(--text); margin: 0; padding: 20px; }
+
+        .container { max-width: 1000px; margin: 0 auto; }
+
+        header { 
+            text-align: center; 
+            padding: 20px; 
+            background: var(--primary); 
+            color: white; 
+            border-radius: 8px; 
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+        @media (max-width: 768px) { .grid { grid-template-columns: 1fr; } }
+
+        .card { 
+            background: var(--card); 
+            padding: 20px; 
+            border-radius: 8px; 
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05); 
+        }
+
+        h2 { border-bottom: 2px solid var(--accent); padding-bottom: 10px; margin-top: 0; }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; }
+        input, select { width: 100%; padding: 10px; border: 1fr solid #ddd; border-radius: 4px; }
+
+        .checkbox-group { display: flex; gap: 15px; align-items: center; }
+        .checkbox-group input { width: auto; }
+
+        button { 
+            background: var(--primary); 
+            color: white; 
+            border: none; 
+            padding: 12px 20px; 
+            border-radius: 4px; 
+            cursor: pointer; 
+            transition: 0.3s; 
+            width: 100%;
+            font-weight: bold;
+        }
+
+        button:hover { background: #34495e; opacity: 0.9; }
+        .btn-secondary { background: var(--accent); margin-top: 10px; }
+
+        .report-section { margin-top: 30px; }
+        table { width: 100%; border-collapse: collapse; background: white; margin-top: 10px; }
+        th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+        th { background: #eee; }
+
+        .badge { 
+            display: inline-block; 
+            padding: 2px 8px; 
+            border-radius: 12px; 
+            font-size: 0.8em; 
+            background: #e0e0e0; 
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>MusicManager Pro</h1>
+        <p>Sistema de Gerenciamento de Coleções</p>
+    </header>
+
+    <div class="grid">
+        <!-- CADASTRO DE MÚSICOS -->
+        <div class="card">
+            <h2>RF003 - Cadastrar Músico</h2>
+            <div class="form-group">
+                <label>Nome do Cantor/Banda:</label>
+                <input type="text" id="musicoNome" placeholder="Ex: Iron Maiden">
+            </div>
+            <button onclick="app.cadastrarMusico()">Adicionar Músico</button>
+        </div>
+
+        <!-- CADASTRO DE CD -->
+        <div class="card">
+            <h2>RF001 - Cadastrar CD</h2>
+            <div class="form-group">
+                <label>Título do CD:</label>
+                <input type="text" id="cdTitulo">
+            </div>
+            <div class="form-group">
+                <label>Ano de Lançamento:</label>
+                <input type="number" id="cdAno">
+            </div>
+            <div class="form-group checkbox-group">
+                <!-- RNF001: Perguntar se é Duplo ou Coletânea -->
+                <label><input type="checkbox" id="cdDuplo"> CD Duplo</label>
+                <label><input type="checkbox" id="cdColetanea"> Coletânea</label>
+            </div>
+            <div class="form-group">
+                <label>Selecionar Músicos (RF004):</label>
+                <select id="cdMusicos" multiple style="height: 80px;"></select>
+                <small>Segure Ctrl para selecionar vários</small>
+            </div>
+            <button onclick="app.prepararMusicas()">Próximo: Adicionar Músicas</button>
+        </div>
+    </div>
+
+    <!-- MODAL/AREA DE MÚSICAS (RF002) -->
+    <div id="musicaSection" class="card report-section" style="display:none;">
+        <h2>RF002 - Músicas para o CD: <span id="currentCdTitle"></span></h2>
+        <div class="grid">
+            <div class="form-group">
+                <label>Nome da Música:</label>
+                <input type="text" id="musicaNome">
+            </div>
+            <div class="form-group">
+                <label>Duração (segundos):</label>
+                <input type="number" id="musicaDuracao">
+            </div>
+        </div>
+        <button onclick="app.adicionarMusicaFila()" class="btn-secondary">Adicionar Música à Lista</button>
+        
+        <table id="tabelaMusicasFila">
+            <thead>
+                <tr><th>Nome</th><th>Duração (s)</th></tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+        <br>
+        <button onclick="app.finalizarCadastroCD()">Salvar CD Completo</button>
+    </div>
+
+    <!-- RELATÓRIOS (RF005) -->
+    <div class="report-section card">
+        <h2>RF005 - Relatórios (Busca Instantânea RNF002)</h2>
+        <div class="form-group">
+            <input type="text" id="buscaInput" onkeyup="app.renderizarRelatorios()" placeholder="Filtrar por músico ou título...">
+        </div>
+        
+        <div id="relatorioContainer">
+            <!-- Renderizado via JS -->
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * LÓGICA DE NEGÓCIO - ORIENTAÇÃO A OBJETOS (Diagrama de Classes)
+ */
+
+class Musica {
+    constructor(titulo, duracao) {
+        this.titulo = titulo;
+        this.duracao = duracao; // em segundos
+    }
+}
+
+class Musico {
+    constructor(nome) {
+        this.nome = nome;
+    }
+}
+
+class CD {
+    constructor(titulo, anoLancamento, ehColetanea, ehDuplo) {
+        this.titulo = titulo;
+        this.anoLancamento = anoLancamento;
+        this.ehColetanea = ehColetanea;
+        this.ehDuplo = ehDuplo;
+        this.musicos = []; // Composição/Agregação conforme diagrama
+        this.musicas = []; // Lista de objetos Musica
+    }
+
+    exibirDetalhes() {
+        return `${this.titulo} (${this.anoLancamento}) - ${this.ehDuplo ? 'Duplo' : 'Simples'}`;
+    }
+}
+
+class Colecao {
+    constructor(proprietario) {
+        this.proprietario = proprietario;
+        this.cds = [];
+        this.musicosCadastrados = [];
+    }
+
+    cadastrarCD(cd) {
+        this.cds.push(cd);
+    }
+
+    // Métodos para persistência (LocalStorage)
+    salvar() {
+        localStorage.setItem('music_data', JSON.stringify(this));
+    }
+
+    carregar() {
+        const data = localStorage.getItem('music_data');
+        if (data) {
+            const obj = JSON.parse(data);
+            this.proprietario = obj.proprietario;
+            this.cds = obj.cds;
+            this.musicosCadastrados = obj.musicosCadastrados;
+        }
+    }
+}
+
+/**
+ * CONTROLADOR DA INTERFACE (App Engine)
+ */
+
+class AppController {
+    constructor() {
+        this.colecao = new Colecao("Meu Acervo");
+        this.colecao.carregar();
+        this.musicasTemporarias = [];
+        this.renderizarMusicos();
+        this.renderizarRelatorios();
+    }
+
+    cadastrarMusico() {
+        const nome = document.getElementById('musicoNome').value;
+        if (!nome) return alert("Digite o nome do músico");
+        
+        this.colecao.musicosCadastrados.push(new Musico(nome));
+        this.colecao.salvar();
+        this.renderizarMusicos();
+        document.getElementById('musicoNome').value = '';
+    }
+
+    renderizarMusicos() {
+        const select = document.getElementById('cdMusicos');
+        select.innerHTML = '';
+        this.colecao.musicosCadastrados.forEach((m, index) => {
+            let opt = document.createElement('option');
+            opt.value = index;
+            opt.innerHTML = m.nome;
+            select.appendChild(opt);
+        });
+    }
+
+    prepararMusicas() {
+        const titulo = document.getElementById('cdTitulo').value;
+        if (!titulo) return alert("Defina o título do CD");
+        
+        document.getElementById('currentCdTitle').innerText = titulo;
+        document.getElementById('musicaSection').style.display = 'block';
+        this.musicasTemporarias = [];
+        this.renderizarFilaMusicas();
+    }
+
+    adicionarMusicaFila() {
+        const nome = document.getElementById('musicaNome').value;
+        const duracao = document.getElementById('musicaDuracao').value;
+        
+        if (nome && duracao) {
+            this.musicasTemporarias.push(new Musica(nome, parseInt(duracao)));
+            this.renderizarFilaMusicas();
+            document.getElementById('musicaNome').value = '';
+            document.getElementById('musicaDuracao').value = '';
+        }
+    }
+
+    renderizarFilaMusicas() {
+        const tbody = document.querySelector('#tabelaMusicasFila tbody');
+        tbody.innerHTML = '';
+        this.musicasTemporarias.forEach(m => {
+            tbody.innerHTML += `<tr><td>${m.titulo}</td><td>${m.duracao}s</td></tr>`;
+        });
+    }
+
+    finalizarCadastroCD() {
+        const titulo = document.getElementById('cdTitulo').value;
+        const ano = document.getElementById('cdAno').value;
+        const ehColetanea = document.getElementById('cdColetanea').checked;
+        const ehDuplo = document.getElementById('cdDuplo').checked;
+        const musicosSelecionados = Array.from(document.getElementById('cdMusicos').selectedOptions).map(opt => this.colecao.musicosCadastrados[opt.value]);
+
+        if (this.musicasTemporarias.length === 0) return alert("Adicione ao menos uma música");
+
+        const novoCD = new CD(titulo, ano, ehColetanea, ehDuplo);
+        novoCD.musicas = this.musicasTemporarias;
+        novoCD.musicos = musicosSelecionados;
+
+        this.colecao.cadastrarCD(novoCD);
+        this.colecao.salvar();
+        
+        // Reset
+        document.getElementById('musicaSection').style.display = 'none';
+        alert("CD Cadastrado com sucesso!");
+        this.renderizarRelatorios();
+    }
+
+    renderizarRelatorios() {
+        const container = document.getElementById('relatorioContainer');
+        const filtro = document.getElementById('buscaInput').value.toLowerCase();
+        container.innerHTML = '';
+
+        // RF005: Relatório de CDs por músico e músicas por CD
+        this.colecao.cds.forEach(cd => {
+            const nomesMusicos = cd.musicos.map(m => m.nome).join(', ');
+            
+            // RNF002: Desempenho (Filtro instantâneo no array)
+            if (cd.titulo.toLowerCase().includes(filtro) || nomesMusicos.toLowerCase().includes(filtro)) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.style.marginTop = '15px';
+                
+                let musicasHtml = cd.musicas.map(m => `<li>${m.titulo} (${m.duracao}s)</li>`).join('');
+                
+                card.innerHTML = `
+                    <h3>${cd.titulo} (${cd.anoLancamento})</h3>
+                    <p><strong>Músicos:</strong> ${nomesMusicos || 'Não informado'}</p>
+                    <div>
+                        ${cd.ehColetanea ? '<span class="badge">Coletânea</span>' : ''}
+                        ${cd.ehDuplo ? '<span class="badge">Duplo</span>' : ''}
+                    </div>
+                    <h4>Músicas:</h4>
+                    <ul>${musicasHtml}</ul>
+                `;
+                container.appendChild(card);
+            }
+        });
+    }
+}
+
+// Inicializa a aplicação
+const app = new AppController();
+
+</script>
+
+</body>
+</html>
